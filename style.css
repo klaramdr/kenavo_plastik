@@ -737,3 +737,14 @@ footer .mono{font-family:var(--body);font-size:.9375rem}
 .mapintro .chart{max-width:980px;margin-top:24px}
 .chart:not(.in) .hband{animation-play-state:paused}
 .chart.in .hband{animation-play-state:running}
+
+/* ---------- homard réaliste qui ramasse les déchets ---------- */
+.hero2 .lob{position:absolute;left:0;top:0;width:clamp(200px,23vw,330px);z-index:3;pointer-events:none;transform:translate(-50%,-50%) rotate(var(--a,0deg)) scale(var(--ls,1));transition:opacity .25s;filter:drop-shadow(0 6px 8px rgba(0,20,35,.35))}
+.hero2 .lob svg{display:block;width:100%;height:auto;overflow:visible}
+.hero2 .lbleg{transform-box:view-box}
+.hero2 .lob.walk .lbleg.ua,.hero2 .lob.walk .lbleg.db{animation:legA .36s ease-in-out infinite}
+.hero2 .lob.walk .lbleg.ub,.hero2 .lob.walk .lbleg.da{animation:legB .36s ease-in-out infinite}
+@keyframes legA{50%{transform:rotate(9deg)}}
+@keyframes legB{50%{transform:rotate(-9deg)}}
+@media(max-width:860px){.hero2 .lob{width:clamp(150px,44vw,210px)}}
+@media(prefers-reduced-motion:reduce){.hero2 .lob.walk .lbleg{animation:none!important}}
