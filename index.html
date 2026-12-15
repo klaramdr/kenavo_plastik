@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kenavo Plastik</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Source+Serif+4:ital,opsz,wght@0,8..60,300..900;1,8..60,300..900&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="homard" viewBox="0 0 240 260">
+      <g fill="none" stroke-linecap="round">
+        <path d="M112,76 C106,44 88,22 66,8" stroke="var(--c)" stroke-width="4"/>
+        <path d="M128,76 C134,44 152,22 174,8" stroke="var(--d)" stroke-width="4"/>
+        <g stroke="var(--c)" stroke-width="7"><path d="M96,104 L64,116"/><path d="M96,124 L62,142"/><path d="M98,144 L70,168"/></g>
+        <g stroke="var(--d)" stroke-width="7"><path d="M144,104 L176,116"/><path d="M144,124 L178,142"/><path d="M142,144 L170,168"/></g>
+        <path d="M102,98 Q58,98 46,62" stroke="var(--c)" stroke-width="13"/>
+        <path d="M138,98 Q182,98 194,62" stroke="var(--d)" stroke-width="13"/>
+      </g>
+      <g transform="translate(44,46) rotate(-15) scale(.6)"><path d="M-34,42 C-62,5 -54,-48 -21,-63 L-11,-15 Q0,-4 11,-15 L21,-63 C54,-48 62,5 34,42 Z" fill="var(--c)"/></g>
+      <g transform="translate(196,46) rotate(15) scale(.6)"><path d="M-34,42 C-62,5 -54,-48 -21,-63 L-11,-15 Q0,-4 11,-15 L21,-63 C54,-48 62,5 34,42 Z" fill="var(--d)"/></g>
+      <path d="M104,204 L136,204 L150,240 L120,228 L90,240 Z" fill="var(--c)"/>
+      <path d="M120,204 L136,204 L150,240 L120,228 Z" fill="var(--d)"/>
+      <rect x="96" y="168" width="48" height="15" rx="7" fill="var(--c)"/><path d="M120,168 H137 a7,7 0 0 1 7,7 v1 a7,7 0 0 1 -7,7 H120 Z" fill="var(--d)"/>
+      <rect x="102" y="186" width="36" height="14" rx="6" fill="var(--c)"/><path d="M120,186 H132 a6,6 0 0 1 6,6 v2 a6,6 0 0 1 -6,6 H120 Z" fill="var(--d)"/>
+      <ellipse cx="120" cy="122" rx="31" ry="46" fill="var(--c)"/>
+      <path d="M120,76 A31,46 0 0 1 120,168 Z" fill="var(--d)"/>
+      <g fill="none" stroke="var(--d)" stroke-width="5" stroke-linecap="round" opacity=".55"><path d="M92,134 Q120,146 148,134"/></g>
+      <g stroke="var(--c)" stroke-width="6" stroke-linecap="round"><path d="M110,82 L104,64"/></g>
+      <g stroke="var(--d)" stroke-width="6" stroke-linecap="round"><path d="M130,82 L136,64"/></g>
+      <circle cx="102" cy="56" r="9" fill="#fff"/><circle cx="138" cy="56" r="9" fill="#fff"/>
+      <circle cx="104" cy="58" r="4.5" fill="#0B2545"/><circle cx="140" cy="58" r="4.5" fill="#0B2545"/>
+      <path d="M110,102 Q120,112 130,102" fill="none" stroke="#0B2545" stroke-width="4" stroke-linecap="round"/>
+    </symbol>
+  </defs>
+</svg>
+
+<a class="skip" href="#top" data-skip>Aller au contenu</a>
+<header class="nav" id="nav">
+  <a class="brand" href="#accueil" data-route="accueil" aria-label="Kenavo Plastik, accueil">
+    <svg viewBox="0 0 240 260" style="--c:#E8472F;--d:#C2321E" aria-hidden="true"><use href="#homard"/></svg>
+    <span>Kenavo Plastik</span>
+  </a>
+  <button type="button" class="burger" id="burger" aria-expanded="false" aria-controls="menu"><span aria-hidden="true">☰</span> Menu</button>
+  <nav class="nav-links" id="menu" aria-label="Navigation principale">
+    <a href="#accueil" data-route="accueil">Accueil</a>
+    <div class="ng"><button type="button" class="ngb" aria-expanded="false">Participer</button><div class="ngm">
+      <a href="#sessions" data-route="sessions">Sessions</a>
+      <a href="#signaler" data-route="signaler">Signaler un spot sale</a>
+      <a href="#recompenses" data-route="recompenses">Récompenses</a>
+    </div></div>
+    <div class="ng"><button type="button" class="ngb" aria-expanded="false">Communauté</button><div class="ngm">
+      <a href="#coupe" data-route="coupe">Coupe de la Rade</a>
+      <a href="#groupes" data-route="groupes">Entreprises et écoles</a>
+      <a href="#referent" data-route="referent">Espace référent</a>
+    </div></div>
+    <div class="ng"><button type="button" class="ngb" aria-expanded="false">Comprendre</button><div class="ngm">
+      <a href="#terrain" data-route="terrain">Terrain</a>
+      <a href="#recyclage" data-route="recyclage">Recyclage</a>
+      <a href="#faq" data-route="faq">Questions fréquentes</a>
+    </div></div>
+    <a class="btn primary" href="#sessions" data-route="sessions">Je participe</a>
+  </nav>
+</header>
+
+<main id="top">
+<div class="page" data-page="accueil">
+
+<section class="hero" id="accueil-hero">
+  <div class="wrap hero-grid">
+    <div class="hero-copy">
+      <h1>Personne ne ramasse le plastique…<br>mais Homard si&nbsp;!</h1>
+      <p class="hero-lead">Kenavo Plastik réunit les habitants de la rade de Brest pour ramasser les déchets ensemble, dans la bonne humeur. Chaque ramassage rapporte du Caviar, notre monnaie, à dépenser chez les commerçants bretons.</p>
+      <div class="hero-actions"><button type="button" class="btn primary" data-route="sessions">Voir les sessions</button><button type="button" class="btn" data-go="presentation">Comment ça marche</button></div>
+    </div>
+    <figure class="chart" id="heroChartBox">
+      <svg id="heroChart" viewBox="0 0 1000 682" role="group" aria-label="Carte schématique de la rade de Brest. Les bouées rouges sont les prochaines sessions."></svg>
+      <figcaption>Carte schématique de la rade. Chaque bouée est une session à venir : touchez-en une pour la découvrir.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="start" id="demarrer">
+  <div class="wrap start-grid">
+    <article class="nextcard" id="nextSession" aria-live="polite"></article>
+    <div class="roles">
+      <h2>Par où commencer ?</h2>
+      <button type="button" class="role" data-route="sessions"><b>Habitant</b><span>Je veux ramasser près de chez moi</span></button>
+      <button type="button" class="role" data-route="recompenses"><b>Commerçant</b><span>Je veux offrir quelque chose en échange de Caviar</span></button>
+      <button type="button" class="role" data-route="referent"><b>Référent associatif</b><span>Je veux organiser une session</span></button>
+    </div>
+  </div>
+</section>
+
+<section class="figures dark" id="chiffres" aria-labelledby="chTitle">
+  <svg class="shore" viewBox="0 0 1440 56" preserveAspectRatio="none" aria-hidden="true"><path d="M0,0 H1440 V22 C1200,62 960,-6 720,26 C480,58 240,-4 0,30 Z" fill="#B89F73"/></svg>
+  <div class="wrap">
+    <span class="eyebrow">Pourquoi agir maintenant</span>
+    <h2 id="chTitle">Le plastique en mer, en quelques chiffres</h2>
+    <ul class="fig-grid">
+      <li><b data-to="11" data-suf=" M t">11 M t</b><span>de plastique entrent dans l’océan chaque année dans le monde</span></li>
+      <li><b data-to="85" data-suf=" %">85 %</b><span>des déchets marins sont du plastique</span></li>
+      <li><b data-to="80" data-suf=" %">80 %</b><span>des déchets marins viennent des activités à terre</span></li>
+      <li><b data-to="450" data-suf=" ans">450 ans</b><span>estimés pour qu’une bouteille en plastique se dégrade en mer</span></li>
+    </ul>
+    <p class="src">Sources : PNUE (11 millions de tonnes, 85 %), ministère de la Transition écologique (80 %), NOAA et Woods Hole Sea Grant, relayés par le Forum économique mondial (450 ans, estimation). Les chiffres varient d’une étude à l’autre.</p>
+    <div class="demo-figs">
+      <span class="tag">Exemple de démonstration</span>
+      <ul>
+        <li><b data-to="4.9" data-dec="1" data-suf=" t">4,9 t</b><span>retirées de la rade depuis le début de saison</span></li>
+        <li><b data-to="8">8</b><span>sessions à venir dans la rade</span></li>
+        <li><b data-to="9">9</b><span>quartiers sur la carte</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="presentation">
+  <div class="wrap">
+    <span class="eyebrow">En bref</span>
+    <h2>Ramasser ensemble, c’est plus simple et plus joyeux</h2>
+    <div class="trio">
+      <article>
+        <span class="tag">Qui sommes-nous ?</span>
+        <h3>Une équipe attachée à la rade</h3>
+        <p>Des étudiants de l’ISEN Brest, qui ont imaginé Kenavo Plastik pendant leur cours de gestion de projet, comme un vrai service pour les habitants.</p>
+      </article>
+      <article>
+        <span class="tag">Que faisons-nous ?</span>
+        <h3>On organise des ramassages qui donnent envie</h3>
+        <p>Des sessions près de chez vous, avec de la musique ou un lever de soleil, des cadeaux chez les commerçants bretons et des déchets transformés en objets.</p>
+      </article>
+      <article>
+        <span class="tag">Pourquoi ?</span>
+        <h3>Parce que la rade le mérite</h3>
+        <p>Les Bretons sont fiers de leurs paysages, mais les ramassages sont rares, peu visibles et difficiles à coordonner. Ramasser ne doit pas être une corvée.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="block gallery" id="paysages">
+  <div class="wrap">
+    <h2>Une rade qui mérite d’être gardée propre</h2>
+    <div class="gal">
+      <figure class="g phare" role="img" aria-label="Le phare du Petit Minou dominant une mer turquoise, à l’entrée de la rade de Brest"><figcaption>Le phare du Petit Minou<small>Entrée de la rade de Brest</small></figcaption></figure>
+      <figure class="g anse" role="img" aria-label="Une anse bordée de pins, avec une île au loin et une eau claire"><figcaption>Anses et pointes<small>Des paysages à préserver, session après session</small></figcaption></figure>
+      <figure class="g plage" role="img" aria-label="Une plage de galets avec des voiliers au mouillage dans la brume matinale"><figcaption>Le matin sur la grève<small>Là où se font les sessions au lever du soleil</small></figcaption></figure>
+      <figure class="g phoque" role="img" aria-label="Un phoque gris sortant la tête de l’eau"><figcaption>Un phoque gris<small>La faune marine, première concernée par le plastique</small></figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="comment">
+  <div class="wrap">
+    <span class="eyebrow">Comment ça marche</span>
+    <h2>Quatre gestes, une rade propre</h2>
+    <p class="lead">Tout se passe sur ce site : on trouve une session, on s’inscrit, on ramasse, on gagne.</p>
+    <ol class="steps">
+      <li>
+        <svg viewBox="0 0 56 56" fill="none" stroke="#0B2545" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M28 6c8 0 14 6 14 14 0 10-14 28-14 28S14 30 14 20c0-8 6-14 14-14z"/><circle cx="28" cy="20" r="5" fill="#F2B93B"/></svg>
+        <span class="n">ÉTAPE 1</span><h3>Trouver</h3>
+        <p>Repérez sur la carte la prochaine session près de chez vous : ramassage, run &amp; mix, lever du soleil ou Fest-Déch.</p>
+      </li>
+      <li>
+        <svg viewBox="0 0 56 56" fill="none" stroke="#0B2545" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="12" width="40" height="32" rx="4"/><path d="M8 20h40M18 8v8M38 8v8"/><path d="M20 32l6 6 10-12" stroke="#D6402A"/></svg>
+        <span class="n">ÉTAPE 2</span><h3>S'inscrire</h3>
+        <p>Un seul formulaire, une adresse e-mail, et votre place est réservée. Vous pouvez venir avec des amis.</p>
+      </li>
+      <li>
+        <svg viewBox="0 0 56 56" fill="none" stroke="#0B2545" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="16" height="16" rx="2"/><rect x="32" y="8" width="16" height="16" rx="2"/><rect x="8" y="32" width="16" height="16" rx="2"/><path d="M32 32h6v6h-6zM42 42h6v6h-6zM32 44v4M44 32v4"/></svg>
+        <span class="n">ÉTAPE 3</span><h3>Ramasser et valider</h3>
+        <p>Sur place, scannez le QR code de l'ambassadeur à l'arrivée et au départ. Le Caviar n'est crédité qu'avec les deux scans.</p>
+      </li>
+      <li>
+        <svg viewBox="0 0 56 56" fill="none" stroke="#0B2545" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 24h36v6H10zM12 30h32v18H12zM28 24v24"/><path d="M28 24c-4-8-14-8-14-2s8 2 14 2zM28 24c4-8 14-8 14-2s-8 2-14 2z" stroke="#D6402A"/></svg>
+        <span class="n">ÉTAPE 4</span><h3>Gagner</h3>
+        <p>Échangez votre Caviar contre une galette, une bolée, une réduction ou un homard en plastique recyclé.</p>
+      </li>
+    </ol>
+  </div>
+</section>
+
+
+<section class="block" id="fonctions">
+  <div class="wrap">
+    <span class="eyebrow">Ce que vous trouverez ici</span>
+    <h2>Six espaces pour agir, un par un</h2>
+    <p class="lead">Chaque espace a sa page. Commencez par les sessions, le reste se découvre ensuite.</p>
+    <div class="fgrid">
+      <a class="fcard" href="#sessions" data-route="sessions"><span class="ico"><svg viewBox="0 0 32 32" fill="none" stroke="#0B2545" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 29s-9-9.5-9-16a9 9 0 0 1 18 0c0 6.5-9 16-9 16z"/><circle cx="16" cy="13" r="3.5"/></svg></span><h3>Sessions</h3><p>Une carte de la rade découpée en quartiers pour trouver et réserver un ramassage près de chez vous.</p><span class="more">Voir la carte →</span></a>
+      <a class="fcard" href="#recompenses" data-route="recompenses"><span class="ico"><svg viewBox="0 0 32 32" fill="none" stroke="#0B2545" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="16" cy="12" rx="11" ry="5"/><path d="M5 12v8c0 2.8 4.9 5 11 5s11-2.2 11-5v-8"/><circle cx="12" cy="11.5" r="1.3" fill="#0B2545"/><circle cx="17" cy="13.2" r="1.3" fill="#0B2545"/><circle cx="20.5" cy="10.6" r="1.3" fill="#0B2545"/></svg></span><h3>Le Caviar</h3><p>Notre monnaie virtuelle : on la gagne en ramassant, on la dépense chez les commerçants bretons.</p><span class="more">Découvrir les offres →</span></a>
+      <a class="fcard" href="#coupe" data-route="coupe"><span class="ico"><svg viewBox="0 0 32 32" fill="none" stroke="#0B2545" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5h14v7a7 7 0 0 1-14 0V5z"/><path d="M9 8H5v2a4 4 0 0 0 4 4M23 8h4v2a4 4 0 0 1-4 4"/><path d="M16 19v5M11 27h10"/></svg></span><h3>La Coupe de la Rade</h3><p>Le classement des communes, le compteur collectif et les niveaux de Homard.</p><span class="more">Voir le classement →</span></a>
+      <a class="fcard" href="#terrain" data-route="terrain"><span class="ico"><svg viewBox="0 0 32 32" fill="none" stroke="#0B2545" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21c3-4 5-4 8 0s5 4 8 0 5-4 8 0"/><path d="M3 13c3-4 5-4 8 0s5 4 8 0 5-4 8 0"/><path d="M9 6h6a2.5 2.5 0 1 0-2.5-2.5"/></svg></span><h3>Sur le terrain</h3><p>Alertes marées et tempêtes, et signalement des spots sales par les habitants.</p><span class="more">Voir les alertes →</span></a>
+      <a class="fcard" href="#recyclage" data-route="recyclage"><span class="ico"><svg viewBox="0 0 32 32" fill="none" stroke="#0B2545" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M26 12a10 10 0 0 0-18-3M6 20a10 10 0 0 0 18 3"/><path d="M8 4v5h5M24 28v-5h-5"/></svg></span><h3>Recyclage</h3><p>Du bouchon au homard : ce que deviennent les déchets ramassés, en trois bacs.</p><span class="more">Suivre les déchets →</span></a>
+      <a class="fcard" href="#groupes" data-route="groupes"><span class="ico"><svg viewBox="0 0 32 32" fill="none" stroke="#0B2545" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="13" width="22" height="15" rx="2"/><path d="M3 13l13-8 13 8"/><path d="M13 28v-7h6v7"/></svg></span><h3>Entreprises et écoles</h3><p>Des sessions privées pour les équipes et un mode classe pour sensibiliser.</p><span class="more">En savoir plus →</span></a>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="personas">
+  <div class="wrap">
+    <span class="eyebrow">Pour qui ?</span>
+    <h2>Trois profils pour qui on a conçu le site</h2>
+    <p class="lead">Les habitants, les commerçants et les associations n’ont pas les mêmes besoins. Voici trois personnages types qui nous ont guidés. Ce ne sont pas de vrais témoignages.</p>
+    <div class="pgrid">
+<article class="pcard">
+  <div class="phead"><svg viewBox="0 0 320 190" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Illustration de Maël, jeune homme au bonnet sur une côte rocheuse, un phare derrière lui">
+<defs><linearGradient id="gM" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8CC7E8"/><stop offset="1" stop-color="#DCEFF5"/></linearGradient></defs>
+<rect width="320" height="190" fill="url(#gM)"/><rect y="108" width="320" height="82" fill="#2E91A6"/>
+<path d="M0 120q20-6 40 0t40 0 40 0 40 0 40 0 40 0 40 0 40 0" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="2"/>
+<path d="M52 112L58 66H70L76 112Z" fill="#F4F1E6"/><rect x="56" y="84" width="16" height="9" fill="#D6402A"/><rect x="58" y="56" width="12" height="10" fill="#FFF3C2" stroke="#2A3138" stroke-width="1.5"/><path d="M55 56L64 45L73 56Z" fill="#D6402A"/>
+<path d="M0 190V152C30 130 70 132 96 148C110 158 120 174 130 190Z" fill="#5C656D"/><path d="M226 190C238 162 268 150 320 154V190Z" fill="#7C838A"/>
+<rect x="246" y="170" width="13" height="7" rx="2" fill="#fff" opacity=".9"/><circle cx="276" cy="174" r="4" fill="#F2B93B"/>
+<path d="M120 190C120 152 138 142 160 142C182 142 200 152 200 190Z" fill="#0B2545"/>
+<rect x="152" y="128" width="16" height="18" rx="6" fill="#E9B48D"/>
+<circle cx="160" cy="112" r="24" fill="#E9B48D"/>
+<path d="M135 108C135 82 185 82 185 108Z" fill="#0F5F7E"/><rect x="134" y="104" width="52" height="10" rx="5" fill="#0B2545"/>
+<circle cx="151" cy="119" r="2.6" fill="#0B2545"/><circle cx="169" cy="119" r="2.6" fill="#0B2545"/>
+<path d="M151 129Q160 137 169 129" fill="none" stroke="#0B2545" stroke-width="2.6" stroke-linecap="round"/>
+<path d="M130 152L137 190M190 152L183 190" stroke="#D6402A" stroke-width="5" stroke-linecap="round"/>
+<circle cx="146" cy="166" r="7" fill="#2FA3A6" stroke="#fff" stroke-width="1.5"/>
+</svg></div>
+  <div class="pbody">
+    <span class="role">Le citoyen engagé</span>
+    <h3>Maël, 24 ans</h3>
+    <h4>Objectifs</h4><ul><li>Trouver facilement des opérations de ramassage proche de chez lui</li><li>Donner un impact concret et mesurable à son engagement écologique</li><li>Être récompensé pour ses efforts et sa participation</li></ul>
+    <blockquote>“Je veux pouvoir trouver une session de ramassage en deux clics sur une carte et rentabiliser mon engagement auprès des commerçants de la région grâce au Caviar.”</blockquote>
+    <details><summary>Comportements, attentes et points de douleur</summary>
+      <h4>Comportements et attentes</h4><ul><li>Application facile d’usage, rapide, ludique</li><li>S’inscrire et participer régulièrement à des opérations de nettoyage</li><li>Cumuler du « Caviar » pour obtenir des réductions chez des commerçants locaux</li></ul>
+      <h4>Points de douleur</h4><ul><li>Manque de visibilité et informations éparpillées sur les actions</li><li>Lourdeur administrative des plateformes actuelles</li><li>Sentiment d’impuissance face à l’ampleur de la pollution plastique sur les côtes</li></ul>
+    </details>
+  </div>
+</article>
+<article class="pcard">
+  <div class="phead"><svg viewBox="0 0 320 190" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Illustration de Yann, commerçant barbu en tablier devant ses étagères de bocaux et de bouteilles">
+<rect width="320" height="190" fill="#8A5A33"/>
+<rect y="62" width="320" height="6" fill="#5E3B1E"/><rect y="124" width="320" height="6" fill="#5E3B1E"/>
+<g fill="#F3E3C0"><rect x="14" y="28" width="26" height="34" rx="5"/><rect x="46" y="34" width="22" height="28" rx="5"/><rect x="78" y="26" width="26" height="36" rx="5"/></g>
+<g fill="#D6402A"><rect x="16" y="24" width="22" height="6" rx="2"/><rect x="80" y="22" width="22" height="6" rx="2"/></g>
+<g fill="#2E5E3E"><rect x="228" y="82" width="14" height="42" rx="4"/><rect x="248" y="86" width="14" height="38" rx="4"/><rect x="268" y="80" width="14" height="44" rx="4"/><rect x="288" y="86" width="14" height="38" rx="4"/></g>
+<g fill="#F2B93B"><rect x="231" y="76" width="8" height="8" rx="2"/><rect x="271" y="74" width="8" height="8" rx="2"/></g>
+<g fill="#F3E3C0"><rect x="226" y="30" width="24" height="32" rx="5"/><rect x="258" y="34" width="24" height="28" rx="5"/></g>
+<g fill="#D6402A"><circle cx="30" cy="160" r="9"/><circle cx="50" cy="164" r="9"/><circle cx="70" cy="160" r="9"/></g><rect y="168" width="110" height="22" fill="#5E3B1E"/>
+<path d="M118 190C118 152 136 142 160 142C184 142 202 152 202 190Z" fill="#8E9AA0"/>
+<path d="M132 190L136 150H184L188 190Z" fill="#D8B98A"/>
+<rect x="152" y="128" width="16" height="18" rx="6" fill="#E3AE86"/>
+<circle cx="160" cy="112" r="24" fill="#E3AE86"/>
+<path d="M136 108C134 84 186 84 184 108C178 96 142 96 136 108Z" fill="#5A3A22"/>
+<path d="M138 116C140 140 180 140 182 116C176 126 144 126 138 116Z" fill="#5A3A22"/>
+<circle cx="151" cy="113" r="2.6" fill="#0B2545"/><circle cx="169" cy="113" r="2.6" fill="#0B2545"/>
+<path d="M151 124Q160 130 169 124" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>
+</svg></div>
+  <div class="pbody">
+    <span class="role">Le commerçant partenaire</span>
+    <h3>Yann, 38 ans</h3>
+    <h4>Objectifs</h4><ul><li>Attirer une clientèle locale, jeune, et sensible aux démarches éco-responsables</li><li>Renforcer l’ancrage local et l’image éco-engagée de son commerce</li><li>Participer activement à la dynamique de son territoire</li></ul>
+    <blockquote>“Je veux pouvoir booster la visibilité de mon commerce auprès d’une communauté active tout en soutenant concrètement la préservation de nos plages.”</blockquote>
+    <details><summary>Comportements, attentes et points de douleur</summary>
+      <h4>Comportements et attentes</h4><ul><li>Cherche un outil simple pour accepter et valider la monnaie virtuelle (le Caviar) de ses clients</li><li>Attend un retour sur investissement direct en fréquentation en magasin et en fidélité, sans gestion complexe</li></ul>
+      <h4>Points de douleur</h4><ul><li>La difficulté à toucher directement les étudiants et les jeunes actifs locaux</li><li>Le manque de temps pour s’impliquer dans des partenariats associatifs</li></ul>
+    </details>
+  </div>
+</article>
+<article class="pcard">
+  <div class="phead"><svg viewBox="0 0 320 190" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Illustration de Camille, femme en ciré jaune sur une plage où des bénévoles ramassent des déchets">
+<defs><linearGradient id="gC" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9BD0EC"/><stop offset="1" stop-color="#E4F1F2"/></linearGradient></defs>
+<rect width="320" height="190" fill="url(#gC)"/><rect y="96" width="320" height="30" fill="#4FA7B8"/><path d="M0 126C80 118 240 122 320 116V190H0Z" fill="#E5D5AD"/>
+<g fill="#0B2545"><circle cx="38" cy="124" r="6"/><path d="M30 156C30 136 46 134 46 156Z"/><circle cx="76" cy="126" r="6"/><path d="M68 158C68 138 84 136 84 158Z"/><circle cx="250" cy="124" r="6"/><path d="M242 156C242 136 258 134 258 156Z"/><circle cx="288" cy="126" r="6"/><path d="M280 158C280 138 296 136 296 158Z"/></g>
+<g fill="#E07B2A" opacity=".8"><ellipse cx="52" cy="160" rx="8" ry="6"/><ellipse cx="270" cy="160" rx="8" ry="6"/></g>
+<path d="M104 112C98 140 102 160 114 170L206 170C218 160 222 140 216 112Z" fill="#C98E5B"/>
+<path d="M116 190C116 152 134 142 160 142C186 142 204 152 204 190Z" fill="#F2B93B"/><path d="M160 144V190" stroke="#C98E10" stroke-width="3"/>
+<rect x="152" y="128" width="16" height="18" rx="6" fill="#E9B48D"/>
+<circle cx="160" cy="112" r="24" fill="#E9B48D"/>
+<path d="M134 110C132 80 188 80 186 110C180 98 142 98 134 110Z" fill="#C98E5B"/>
+<circle cx="151" cy="115" r="2.6" fill="#0B2545"/><circle cx="169" cy="115" r="2.6" fill="#0B2545"/>
+<path d="M149 124Q160 134 171 124" fill="none" stroke="#0B2545" stroke-width="2.6" stroke-linecap="round"/>
+<rect x="132" y="162" width="14" height="8" rx="2" fill="#2FA3A6"/>
+</svg></div>
+  <div class="pbody">
+    <span class="role">La référente associative</span>
+    <h3>Camille, 45 ans</h3>
+    <h4>Objectifs</h4><ul><li>Simplifier l’organisation logistique des sessions de ramassage de déchets</li><li>Mobiliser plus facilement un public large et diversifié</li><li>Centraliser les inscriptions des participants sans passer par des tableaux Excel dispersés</li></ul>
+    <blockquote>“Je veux pouvoir créer un point de rendez-vous en quelques minutes sur la carte et suivre les inscriptions de manière centralisée sans me noyer dans la paperasse.”</blockquote>
+    <details><summary>Comportements, attentes et points de douleur</summary>
+      <h4>Comportements et attentes</h4><ul><li>Coordonne ses actions sur le terrain et gère la communication en ligne</li><li>A besoin d’une interface intuitive pour placer des points de rendez-vous sur une carte et récolter les inscriptions via un formulaire direct</li></ul>
+      <h4>Points de douleur</h4><ul><li>Perte de temps considérable dans la gestion administrative, la centralisation des inscriptions et le suivi des bénévoles</li><li>Difficulté à maintenir l’engagement et à renouveler les participants d’une session à l’autre</li></ul>
+    </details>
+  </div>
+</article>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="agenda">
+  <div class="wrap">
+    <span class="eyebrow">Agenda · exemples de démonstration</span>
+    <h2>Les prochaines sessions</h2>
+    <ul class="agenda" id="agendaList"></ul>
+    <div style="margin-top:22px;display:flex;flex-wrap:wrap;gap:12px">
+      <button type="button" class="btn primary" data-route="sessions">Toutes les sessions sur la carte</button>
+    </div>
+  </div>
+</section>
+
+<section class="block cta" id="cta-final">
+  <div class="wrap">
+    <h2>Prêt à ramasser ?</h2>
+    <p class="lead">Ouvrez la carte de la rade, choisissez votre quartier et inscrivez-vous à une session de démonstration.</p>
+    <button type="button" class="btn primary" data-route="sessions">Choisir ma session</button>
+  </div>
+</section>
+
+</div>
+<div class="page" data-page="sessions">
+
+<section class="block" id="sessions">
+  <div class="wrap">
+    <span class="eyebrow">Étape 1 · Trouver · exemples de démonstration</span>
+    <h1>Choisissez votre quartier de rade</h1>
+    <p class="lead">Passez la souris sur un quartier pour voir ses prochaines sessions, cliquez pour les ouvrir et vous inscrire. Les quartiers sont dessinés à partir des vraies limites des communes de la rade.</p>
+
+    <div class="sess-grid">
+      <div>
+        <div class="chips" role="group" aria-label="Filtrer par type de session" id="chips"></div>
+        <div class="mapbox">
+          <div class="map" id="map"></div>
+          <div class="legend" aria-label="Légende">
+            <span><i class="dot" style="background:#0F5F7E"></i>R · Ramassage</span>
+            <span><i class="dot" style="background:#D6402A"></i>M · Run &amp; mix</span>
+            <span><i class="dot" style="background:#F2B93B"></i>A · Lever du soleil</span>
+            <span><i class="dot" style="background:#0B2545"></i>F · Fest-Déch</span>
+            <span><i class="dot" style="background:#BBDDB4;border-color:#3F6B5C"></i>Quartier avec session</span>
+          </div>
+        </div>
+        <p class="ssub" style="margin-top:8px">Carte simplifiée. Brest est découpé en trois secteurs approximatifs.</p>
+        <div class="qchips" id="qchips" role="group" aria-label="Quartiers de la rade"></div>
+      </div>
+      <div class="qpanel" id="qpanel" aria-live="polite"></div>
+    </div>
+
+    <div class="journey" id="journey" aria-live="polite"></div>
+  </div>
+</section>
+
+<div class="nextband" data-next="sessions"><div class="wrap"></div></div>
+</div>
+<div class="page" data-page="recompenses">
+
+<section class="block dark" id="recompenses">
+  <div class="wrap">
+    <span class="eyebrow">Récompenses locales · exemples de démonstration</span>
+    <h1>Le Caviar se dépense en Bretagne</h1>
+    <p class="lead">Le Caviar est notre monnaie virtuelle : on la gagne en ramassant. Chaque offre vient d'un commerçant partenaire. Vous générez un code, le commerçant le valide en caisse, une seule fois.</p>
+
+    <div class="balance">
+      <div><small>Votre solde de Caviar</small><div class="big" id="bal">120</div></div>
+      <div><small>Niveau actuel</small><div style="font-family:var(--display);font-weight:800;font-size:1.6rem" id="lvlName">Crevette</div></div>
+      <button class="btn light" id="resetDemo" type="button">Remettre la démo à zéro</button>
+    </div>
+
+    <ul class="offers" id="offers"></ul>
+
+    <div class="twocol">
+      <div class="panel">
+        <h3>Mes codes de réduction</h3>
+        <p>Les codes que vous générez apparaissent ici.</p>
+        <ul class="codes" id="codes"></ul>
+      </div>
+      <div class="panel">
+        <h3>Côté commerçant : valider un code</h3>
+        <p>En caisse, le commerçant saisit le code présenté par le client. Un code ne marche qu'une fois.</p>
+        <form id="checkForm" style="margin-top:12px" novalidate>
+          <div class="field"><label for="checkCode">Code à valider</label><input id="checkCode" autocomplete="off" placeholder="KP-GAL-1234"></div>
+          <button class="btn primary" type="submit">Valider en caisse</button>
+          <div class="result" id="checkResult" role="status"></div>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<div class="nextband" data-next="recompenses"><div class="wrap"></div></div>
+</div>
+<div class="page" data-page="coupe">
+
+<section class="block" id="impact">
+  <div class="wrap">
+<figure class="pbanner pb-aerien" role="img" aria-label="Vue aérienne de la rade de Brest, avec ses anses et ses champs"><figcaption>La rade vue du ciel · © GPO</figcaption></figure>
+    <span class="eyebrow">Fierté de rade · données de démonstration</span>
+    <h1>La Coupe de la Rade</h1>
+    <p class="lead">Qui a la commune la plus propre ? Chaque kilo ramassé compte pour son classement, et le trophée est fabriqué avec le plastique de toute la rade.</p>
+    <div class="impact-grid">
+      <div>
+        <div class="bigtotal"><b id="total">4,9 t</b><span>retirées de la rade depuis le début de saison (compteur collectif)</span></div>
+        <ul class="bars" id="bars" aria-label="Classement des communes"></ul>
+      </div>
+      <div>
+        <h3 style="font-size:1.5rem;margin-bottom:14px">Les niveaux de Homard</h3>
+        <ol class="levels" id="levels"></ol>
+        <p class="lvlnote" id="lvlNote"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<div class="nextband" data-next="coupe"><div class="wrap"></div></div>
+</div>
+<div class="page" data-page="terrain">
+
+<section class="block" id="terrain">
+  <div class="wrap">
+<figure class="pbanner pb-tri" role="img" aria-label="Mains gantées triant des déchets ramassés"><figcaption>Sur le terrain : on ramasse, on trie, on pèse</figcaption></figure>
+    <span class="eyebrow">Sur le terrain</span>
+    <h1>La mer prévient, vous répondez</h1>
+    <p class="lead">Les déchets arrivent après les coups de vent et les grandes marées. Kenavo Plastik prévient quand une plage a besoin de monde, et chacun peut signaler un spot sale.</p>
+    <div class="cards2">
+      <article class="card alert-card">
+        <span class="eyebrow">Aperçu d'une alerte marées et tempêtes</span>
+        <h3>Vent de sud-ouest et fort coefficient : la laisse de mer du Moulin Blanc va se remplir</h3>
+        <div class="wx"><span>Vent fort cette nuit</span><span>Grande marée samedi</span><span>Session proposée dimanche</span></div>
+        <p>L'alerte est un exemple pour montrer l'idée : elle s'appuiera plus tard sur des données de mer et de météo.</p>
+        <div style="margin-top:16px"><button class="btn" type="button" id="alertGo">Voir la session du Moulin Blanc</button></div>
+      </article>
+      <article class="card"><span class="eyebrow">Signaler un spot sale</span><h3>Un spot est sale ? Placez-le sur la carte</h3><p>Une page dédiée permet de repérer l’endroit exact, avec votre position GPS, et de voir tous les spots déjà signalés. À trois signalements au même endroit, une session est proposée.</p><div style="margin-top:16px"><button class="btn primary" type="button" data-route="signaler">Signaler un spot</button></div></article>
+    </div>
+  </div>
+</section>
+
+
+<div class="nextband" data-next="terrain"><div class="wrap"></div></div>
+</div>
+<div class="page" data-page="recyclage">
+
+<section class="block" id="recyclage">
+  <div class="wrap">
+<figure class="pbanner pb-micro" role="img" aria-label="Des mains gantées tenant des microplastiques colorés"><figcaption>Les petits plastiques sont les plus durs à retirer de la mer</figcaption></figure>
+    <span class="eyebrow">Rien ne se perd</span>
+    <h1>Du bouchon au homard</h1>
+    <p class="lead">Après chaque session, on trie en trois bacs. Les bouchons deviennent les objets que l'on gagne, les filets partent vers une filière brestoise, le reste suit la collecte habituelle.</p>
+    <div class="bins">
+      <article class="bin">
+        <svg viewBox="0 0 200 150" aria-hidden="true"><rect x="40" y="40" width="120" height="100" rx="10" fill="#2FA3A6" stroke="#0B2545" stroke-width="3"/><rect x="32" y="30" width="136" height="16" rx="6" fill="#1F7F82" stroke="#0B2545" stroke-width="3"/><circle cx="76" cy="12" r="9" fill="#F2B93B" stroke="#0B2545" stroke-width="2"/><circle cx="102" cy="8" r="9" fill="#D6402A" stroke="#0B2545" stroke-width="2"/><circle cx="128" cy="14" r="9" fill="#3E7CC2" stroke="#0B2545" stroke-width="2"/><text x="100" y="100" text-anchor="middle" font-family="Bricolage Grotesque, sans-serif" font-weight="800" font-size="22" fill="#fff">BOUCHONS</text></svg>
+        <h3>Bacs des bouchons</h3>
+        <p>Triés par couleur, broyés puis moulés dans un atelier de plastique recyclé.</p>
+        <span class="arrow">→ porte-clés Homard, trophée de la Coupe</span>
+      </article>
+      <article class="bin">
+        <svg viewBox="0 0 200 150" aria-hidden="true"><rect x="40" y="40" width="120" height="100" rx="10" fill="#E07B2A" stroke="#0B2545" stroke-width="3"/><rect x="32" y="30" width="136" height="16" rx="6" fill="#B85F18" stroke="#0B2545" stroke-width="3"/><path d="M60,14 C80,0 120,24 140,10" fill="none" stroke="#0B2545" stroke-width="3" stroke-linecap="round"/><text x="100" y="94" text-anchor="middle" font-family="Bricolage Grotesque, sans-serif" font-weight="800" font-size="22" fill="#fff">FILETS</text><text x="100" y="118" text-anchor="middle" font-family="Bricolage Grotesque, sans-serif" font-weight="700" font-size="14" fill="#fff">et cordages</text></svg>
+        <h3>Bac des filets</h3>
+        <p>Les filets de pêche usagés sont une matière de qualité. À Brest, la start-up Fil &amp; Fab les régénère en granulés plastiques.</p>
+        <span class="arrow">→ filière visée : Fil &amp; Fab, Brest</span>
+      </article>
+      <article class="bin">
+        <svg viewBox="0 0 200 150" aria-hidden="true"><rect x="40" y="40" width="120" height="100" rx="10" fill="#8E9AA0" stroke="#0B2545" stroke-width="3"/><rect x="32" y="30" width="136" height="16" rx="6" fill="#6B777D" stroke="#0B2545" stroke-width="3"/><text x="100" y="100" text-anchor="middle" font-family="Bricolage Grotesque, sans-serif" font-weight="800" font-size="22" fill="#fff">LE RESTE</text></svg>
+        <h3>Bac du reste</h3>
+        <p>Tout ce qui n'est pas recyclable part dans la filière de la collectivité, pesé et compté pour le compteur collectif.</p>
+        <span class="arrow">→ collecte habituelle</span>
+      </article>
+    </div>
+    <div class="keys" aria-label="Les homards à gagner selon le niveau">
+      <svg viewBox="0 0 240 260" style="--c:#F2B93B;--d:#C98E10" aria-hidden="true"><use href="#homard"/></svg>
+      <svg viewBox="0 0 240 260" style="--c:#2FA3A6;--d:#1F7F82" aria-hidden="true"><use href="#homard"/></svg>
+      <svg viewBox="0 0 240 260" style="--c:#E8472F;--d:#C2321E" aria-hidden="true"><use href="#homard"/></svg>
+      <svg viewBox="0 0 240 260" style="--c:#2F6FD1;--d:#1E4C9B" aria-hidden="true"><use href="#homard"/></svg>
+      <p style="max-width:44ch">Un homard par niveau, moulé dans la couleur des bouchons ramassés. Le Homard bleu est le plus rare.</p>
+    </div>
+  </div>
+</section>
+
+
+<div class="nextband" data-next="recyclage"><div class="wrap"></div></div>
+</div>
+<div class="page" data-page="referent">
+
+<section class="block" id="referent">
+  <div class="wrap">
+    <span class="eyebrow">Espace référent · démonstration</span>
+    <h1>Organisez une session près de chez vous</h1>
+    <p class="lead">Vous représentez une association, une école ou un club ? Créez un point de rendez-vous : il apparaît tout de suite sur la carte, et les habitants peuvent s’y inscrire.</p>
+    <div class="ref-grid">
+      <form id="refForm" class="refform" novalidate>
+        <label>Nom du lieu<input id="rfNom" type="text" maxlength="60" placeholder="Ex. Plage de Sainte-Anne" autocomplete="off" required></label>
+        <label>Quartier de la rade<select id="rfQ" required></select></label>
+        <div class="two">
+          <label>Date<input id="rfDate" type="date" required></label>
+          <label>Heure<input id="rfHeure" type="time" value="10:00" required></label>
+        </div>
+        <div class="two">
+          <label>Type de session<select id="rfType"><option value="ramassage">Ramassage</option><option value="aube">Lever du soleil</option><option value="runmix">Run &amp; mix</option></select></label>
+          <label>Places<input id="rfPlaces" type="number" min="5" max="200" value="30" required></label>
+        </div>
+        <p class="rfmsg" id="rfMsg" role="status" aria-live="polite"></p>
+        <button type="submit" class="btn primary">Publier sur la carte</button>
+      </form>
+      <div class="refside">
+        <h3>Mes sessions</h3>
+        <ul class="reflist" id="refList"></ul>
+        <p class="ssub">Les sessions créées ici ne sont gardées que dans ce navigateur : c’est une démonstration. Dans la version réelle, un référent suivrait aussi les inscriptions et les kilos ramassés.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="nextband" data-next="referent"><div class="wrap"></div></div>
+</div>
+<div class="page" data-page="signaler">
+
+<section class="block" id="signaler">
+  <div class="wrap">
+    <span class="eyebrow">Signaler un spot sale · démonstration</span>
+    <h1>Un spot est sale ? Placez-le sur la carte</h1>
+    <p class="lead">Indiquez l’endroit exact, décrivez ce que vous voyez. À trois signalements au même endroit, une session de ramassage est proposée à l’association du quartier.</p>
+    <div class="rep-grid">
+      <div class="rep-left">
+        <div class="mapbox repbox">
+          <svg id="repChart" viewBox="0 0 1000 682" role="img" aria-label="Carte des spots signalés dans la rade de Brest. Touchez la carte pour placer un nouveau signalement."></svg>
+          <div class="replegend"><span><i class="rp rp1"></i>1 signalement</span><span><i class="rp rp2"></i>2 signalements</span><span><i class="rp rp3"></i>3 ou plus : session proposée</span></div>
+        </div>
+        <p class="ssub repnote">Carte schématique : la position affichée est calculée à partir des coordonnées GPS, à quelques centaines de mètres près.</p>
+      </div>
+      <div class="rep-right">
+        <form id="reportForm" class="refform" novalidate>
+          <fieldset class="repwhere">
+            <legend>1. Où est le spot ?</legend>
+            <div class="repbtns">
+              <button type="button" class="btn" id="repLocate">Utiliser ma position</button>
+              <label class="repsel">ou un lieu connu<select id="repKnown"></select></label>
+            </div>
+            <p class="repcoord" id="repCoord" role="status" aria-live="polite">Touchez la carte pour placer le repère.</p>
+          </fieldset>
+          <label>2. Type de déchets<select id="repKind">
+            <option value="">Choisir</option><option>Bouteilles et canettes</option><option>Filets et cordages</option><option>Polystyrène et mousse</option><option>Plastiques fragmentés</option><option>Déchets volumineux</option><option>Autre</option></select></label>
+          <label>3. Ce que vous voyez<textarea id="repText" rows="3" maxlength="240" placeholder="Ex. Une laisse de mer pleine de bouteilles après la tempête."></textarea></label>
+          <label>Photo (facultatif)<input id="repPhoto" type="file" accept="image/*"></label>
+          <p class="rfmsg" id="repResult" role="status" aria-live="polite"></p>
+          <button type="submit" class="btn primary">Envoyer le signalement</button>
+        </form>
+      </div>
+    </div>
+    <h3 class="replisttitle">Spots signalés</h3>
+    <ul class="replist" id="repList"></ul>
+  </div>
+</section>
+
+<div class="nextband" data-next="signaler"><div class="wrap"></div></div>
+</div>
+<div class="page" data-page="faq">
+
+<section class="block" id="faq">
+  <div class="wrap">
+    <span class="eyebrow">Questions fréquentes</span>
+    <h1>Avant de venir ramasser</h1>
+    <p class="lead">Les réponses aux questions que se posent les participants, des plus pratiques aux plus sérieuses.</p>
+    <div class="faq">
+<details><summary>Faut-il s’inscrire pour participer ?</summary><p>Oui, pour réserver sa place et gagner du Caviar. À l’arrivée et au départ, on scanne un code : le Caviar n’est crédité qu’avec les deux scans.</p></details>
+<details><summary>Que faut-il apporter ?</summary><p>Des vêtements adaptés à la météo, des chaussures fermées (des bottes pour les vasières) et de quoi boire. Gants, sacs et pinces sont prêtés sur place.</p></details>
+<details><summary>Que se passe-t-il s’il pleut ou s’il y a une tempête ?</summary><p>En cas d’alerte météo ou de marée dangereuse, la session est annulée ou déplacée et les inscrits sont prévenus. Une simple averse ne l’annule pas.</p></details>
+<details><summary>Est-ce dangereux ?</summary><p>Pas si on suit quelques règles. Ne touchez jamais aux seringues, aux produits chimiques, aux fûts ou aux objets suspects : signalez-les au référent. Surveillez la marée, restez avec le groupe, et accompagnez toujours les enfants.</p></details>
+<details><summary>À quoi sert le Caviar ?</summary><p>C’est la monnaie virtuelle du projet. On la gagne en ramassant et on l’échange chez les commerçants partenaires contre des offres. Dans cette démonstration, elle ne s’échange pas contre de l’argent.</p></details>
+<details><summary>Comment un commerçant participe-t-il ?</summary><p>Il fixe une offre et un prix en Caviar. Le participant génère un code, que le commerçant valide en caisse, une seule fois. Les offres de ce site sont des exemples.</p></details>
+<details><summary>Que deviennent mes données ?</summary><p>Elles restent dans votre navigateur pour cette démonstration. Dans la version réelle, les comptes respecteront le RGPD : consentement explicite et données de présence limitées au strict nécessaire.</p></details>
+<details><summary>Ce site est-il réel ?</summary><p>Non. C’est la démonstration d’un projet étudiant imaginé en M2 Gestion de projet. Les sessions, commerçants, chiffres et alertes sont des exemples.</p></details>
+    </div>
+  </div>
+</section>
+
+<div class="nextband" data-next="faq"><div class="wrap"></div></div>
+</div>
+<div class="page" data-page="groupes">
+
+<section class="block" id="groupes">
+  <div class="wrap">
+<figure class="pbanner pb-pins" role="img" aria-label="Un sentier de falaise avec des pins au-dessus de la mer"><figcaption>Des écoles et des entreprises engagées sur la côte</figcaption></figure>
+    <span class="eyebrow">Après le MVP</span>
+    <h1>Entreprises et écoles</h1>
+    <p class="lead">Deux publics rejoignent la communauté dans une deuxième étape.</p>
+    <div class="groups">
+      <article class="group">
+        <span class="tag">Entreprises</span>
+        <h3>Un team building qui laisse une trace</h3>
+        <ul><li>Sessions privées pour votre équipe, avec ambassadeur et matériel.</li><li>Un chiffre d'impact à présenter dans votre bilan RSE.</li><li>Possibilité de financer des récompenses chez les commerçants locaux.</li></ul>
+      </article>
+      <article class="group">
+        <span class="tag">Écoles</span>
+        <h3>Un mode classe pour sensibiliser sur le terrain</h3>
+        <ul><li>Les élèves ramassent ensemble et cumulent du Caviar pour leur école.</li><li>Un atelier de recyclage pour voir le bouchon devenir un objet.</li><li>Un compteur de classe pour suivre la progression.</li></ul>
+      </article>
+    </div>
+  </div>
+</section>
+
+
+<div class="nextband" data-next="groupes"><div class="wrap"></div></div>
+</div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="slogan">Personne ne ramasse le plastique… <mark>Homard si !</mark></div>
+    <div>
+      <p>Kenavo veut dire « au revoir » en breton. On le dit au plastique, et on dit degemer mat à une rade propre.</p>
+      <p style="margin-top:12px">Vos données de démonstration restent dans ce navigateur. Dans la version réelle, les comptes respecteront le RGPD : consentement explicite et données de présence limitées au strict nécessaire.</p>
+    </div>
+    <p class="mono">Projet étudiant fictif, imaginé dans le cadre du M2 Gestion de projet. Les sessions, commerçants, chiffres et alertes de cette page sont des exemples. Photos : images trouvées en ligne, auteurs non identifiés (certaines portent leur crédit, comme © GPO) ; à remplacer ou créditer avant toute mise en ligne publique.</p>
+  </div>
+</footer>
+
+<div class="veil" id="veil" role="presentation"><div class="dialog" id="dialog" role="dialog" aria-modal="true" aria-labelledby="dlgTitle" tabindex="-1"></div></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="script.js"></script>
+</body>
+</html>
