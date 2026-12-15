@@ -163,8 +163,46 @@ function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp
 function isRegistered(id){return !!state.regs[id]}
 function regStage(id){return state.regs[id]?state.regs[id].stage:0}
 function isAdmin(){return !!(state.user&&state.user.role==='admin')}
+function initHero2(){
+  var tr=$('#track'),st=$('#stage'),deb=$('#debris');
+  if(!tr||!st||!deb)return;
+  var types=['bottle','can','bag','cup','cap'];
+  var items=[];
+  for(var i=0;i<22;i++){
+    var d=document.createElement('span');
+    d.className='deb deb-'+types[i%types.length];
+    var x=8+((i*37)%84),y=42+((i*23)%48),rot=((i*53)%70)-35;
+    d.style.left=x+'%';d.style.top=y+'%';
+    d.style.transform='rotate('+rot+'deg)';
+    deb.appendChild(d);
+    items.push({el:d,t:0.05+(i/22)*0.82,rot:rot});
+  }
+  var cnt=$('#debCount'),lbl=$('#debLabel'),phD=$('#phDirty'),sc=$('#scum'),hz=$('#haze');
+  function updateHero2(){
+    if(!tr.offsetParent)return;
+    var r=tr.getBoundingClientRect(),max=Math.max(1,tr.offsetHeight-window.innerHeight);
+    var p=Math.min(1,Math.max(0,-r.top/max));
+    var dirt=Math.max(0,1-p/0.92);
+    if(phD)phD.style.opacity=dirt.toFixed(3);
+    if(sc)sc.style.opacity=(dirt*0.85).toFixed(3);
+    if(hz)hz.style.opacity=(dirt*0.6).toFixed(3);
+    var rem=0;
+    items.forEach(function(it){
+      var k=Math.min(1,Math.max(0,(p-it.t)/0.16));
+      it.el.style.opacity=(1-k).toFixed(3);
+      it.el.style.transform='translateY('+(-k*40).toFixed(1)+'px) rotate('+(it.rot+k*25).toFixed(0)+'deg) scale('+(1-k*0.6).toFixed(2)+')';
+      if(k<1)rem++;
+    });
+    if(cnt)cnt.textContent=String(rem);
+    if(lbl)lbl.textContent=rem===1?'déchet dans la rade':'déchets dans la rade';
+    st.classList.toggle('done',rem===0);
+  }
+  window.updateHero2=updateHero2;
+  updateHero2();
+}
 function onScroll(){
   $('#nav').classList.toggle('solid',state.route!=='accueil'||window.scrollY>40);
+  if(window.updateHero2)window.updateHero2();
 }
 
 /* ---------- map + sessions ---------- */
@@ -948,7 +986,7 @@ function renderAll(){
 }
 function start(){
   loadState();
-  buildMap();buildChips();buildHero();initCounters();initNavGroups();initReferent();initReport();
+  buildMap();buildChips();buildHero();initHero2();initCounters();initNavGroups();initReferent();initReport();
   renderAll();
   var ab=$('#authBtn');if(ab)ab.addEventListener('click',function(){openAuthModal()});
   var rl=$('#refLoginAdmin');if(rl)rl.addEventListener('click',function(){openAuthModal('admin')});
