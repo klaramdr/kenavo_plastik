@@ -3,10 +3,7 @@
 'use strict';
 var $=function(s,r){return (r||document).querySelector(s)};
 var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
-var NS='http://www.w3.org/2000/svg';
-var clamp=function(v,a,b){return Math.min(b,Math.max(a,v))};
-var smooth=function(t){t=clamp(t,0,1);return t*t*(3-2*t)};
-function el(name,attrs,parent){var n=document.createElementNS(NS,name);for(var k in attrs){n.setAttribute(k,attrs[k])}if(parent)parent.appendChild(n);return n}
+var STORAGE_KEY='kenavo_plastik_demo_v1';
 
 /* ---------- data ---------- */
 var TYPES={
@@ -15,7 +12,7 @@ var TYPES={
   aube:{label:'Lever du soleil',letter:'A',color:'#F2B93B',text:'#0B2545'},
   fest:{label:'Fest-Déch',letter:'F',color:'#0B2545',text:'#fff'}
 };
-var SESSIONS=[
+var BASE_SESSIONS=[
   {id:'minou',nom:'Fort du Petit Minou',commune:'Plouzané',q:'plouzane',type:'aube',jour:'sam.',date:'21 nov.',heure:'08:00',duree:'2 h',places:24,inscrits:17,pts:70,
    desc:"On part à l\u2019aube sur le sentier côtier, face à l\u2019entrée du Goulet. Petit-déjeuner breton offert par un partenaire après la collecte."},
   {id:'moulinblanc',nom:'Plage du Moulin Blanc',commune:'Brest',q:'brest-est',type:'ramassage',jour:'dim.',date:'22 nov.',heure:'10:00',duree:'2 h',places:40,inscrits:31,pts:50,
@@ -46,10 +43,115 @@ var LEVELS=[
   {nom:'Araignée',seuil:500,c:'#E8472F',d:'#C2321E'},
   {nom:'Homard bleu',seuil:1000,c:'#2F6FD1',d:'#1E4C9B'}
 ];
-var COMMUNES=[{n:'Brest',kg:1840},{n:'Plouzané',kg:1120},{n:'Plougastel-Daoulas',kg:960},{n:'Le Relecq-Kerhuon',kg:610},{n:'Roscanvel',kg:380}];
-var SPOTS=[{id:'minou',nom:'Fort du Petit Minou, Plouzané',n:0},{id:'moulinblanc',nom:'Plage du Moulin Blanc, Brest',n:2},{id:'recouvrance',nom:'Quais de Recouvrance, Brest',n:0},{id:'elorn',nom:'Estuaire de l’Elorn, Plougastel-Daoulas',n:1},{id:'autre',nom:'Autre endroit de la rade',n:0}];
+var BASE_COMMUNES=[{n:'Brest',kg:1840},{n:'Plouzané',kg:1120},{n:'Plougastel-Daoulas',kg:960},{n:'Le Relecq-Kerhuon',kg:610},{n:'Roscanvel',kg:380}];
+var BASE_REPS=[
+  {id:'r1',nom:'Plage du Moulin Blanc',lat:48.3955,lng:-4.4350,n:2,kind:'Bouteilles et canettes',txt:'Laisse de mer pleine de bouteilles après le coup de vent.',ex:true},
+  {id:'r2',nom:'Anse de Kerhuon',lat:48.3985,lng:-4.4055,n:1,kind:'Filets et cordages',txt:'Cordages et bouts de filet pris dans les algues.',ex:true},
+  {id:'r3',nom:'Sainte-Anne du Portzic',lat:48.3585,lng:-4.5385,n:3,kind:'Polystyrène et mousse',txt:'Billes de polystyrène sur toute la grève.',ex:true},
+  {id:'r4',nom:'Anse de Lauberlac’h',lat:48.3515,lng:-4.3570,n:1,kind:'Plastiques fragmentés',txt:'Petits fragments en haut de plage.',ex:true}
+];
 
-var state={points:120,lifetime:120,filter:'tous',sel:null,q:null,reg:null,stage:0,codes:[],spots:SPOTS.map(function(s){return s.n}),prenom:'',route:'accueil'};
+var BASE_ACCOUNTS=[
+  {id:'admin',pass:'admin',role:'admin',name:'Camille'},
+  {id:'lucas',pass:'lucas',role:'user',name:'Lucas'}
+];
+
+function clone(v){return JSON.parse(JSON.stringify(v))}
+function freshState(){
+  return {points:120,lifetime:120,filter:'tous',sel:null,q:null,reg:null,regs:{},codes:[],prenom:'',user:null,accounts:[],customSessions:[],communeBonus:{},route:'accueil'};
+}
+var SESSIONS=clone(BASE_SESSIONS);
+var COMMUNES=clone(BASE_COMMUNES);
+var REPS=clone(BASE_REPS);
+var state=freshState();
+
+function computeCommunes(){
+  var map={};
+  BASE_COMMUNES.forEach(function(c){map[c.n]=c.kg});
+  for(var k in state.communeBonus){
+    if(Object.prototype.hasOwnProperty.call(state.communeBonus,k)){
+      map[k]=(map[k]||0)+state.communeBonus[k];
+    }
+  }
+  COMMUNES=Object.keys(map).map(function(n){return {n:n,kg:map[n]}}).sort(function(a,b){return b.kg-a.kg});
+}
+
+var NAME_PREFIX='KP_DEMO:';
+function storageRead(){
+  try{
+    var raw=localStorage.getItem(STORAGE_KEY);
+    if(raw)return raw;
+  }catch(e){}
+  try{
+    if(window.name&&window.name.indexOf(NAME_PREFIX)===0)return window.name.slice(NAME_PREFIX.length);
+  }catch(e){}
+  return null;
+}
+function storageWrite(json){
+  var ok=false;
+  try{localStorage.setItem(STORAGE_KEY,json);ok=true}catch(e){
+    if(e&&e.name==='QuotaExceededError')toast('Espace local plein : retirez une photo pour enregistrer.');
+  }
+  try{window.name=NAME_PREFIX+json;ok=true}catch(e){}
+  return ok;
+}
+function storageClear(){
+  try{localStorage.removeItem(STORAGE_KEY)}catch(e){}
+  try{if(window.name&&window.name.indexOf(NAME_PREFIX)===0)window.name=''}catch(e){}
+}
+
+function saveState(){
+  storageWrite(JSON.stringify({
+    points:state.points,
+    lifetime:state.lifetime,
+    filter:state.filter,
+    sel:state.sel,
+    q:state.q,
+    reg:state.reg,
+    regs:state.regs,
+    codes:state.codes,
+    prenom:state.prenom,
+    user:state.user,
+    accounts:state.accounts,
+    customSessions:state.customSessions,
+    reports:REPS,
+    communeBonus:state.communeBonus
+  }));
+}
+
+function loadState(){
+  state=freshState();
+  var saved=null;
+  try{
+    var raw=storageRead();
+    if(raw)saved=JSON.parse(raw);
+  }catch(e){saved=null}
+  if(saved&&typeof saved==='object'){
+    if(typeof saved.points==='number'&&saved.points>=0)state.points=saved.points;
+    if(typeof saved.lifetime==='number'&&saved.lifetime>=0)state.lifetime=saved.lifetime;
+    if(typeof saved.filter==='string')state.filter=saved.filter;
+    if(typeof saved.sel==='string'||saved.sel===null)state.sel=saved.sel;
+    if(typeof saved.q==='string'||saved.q===null)state.q=saved.q;
+    if(typeof saved.reg==='string'||saved.reg===null)state.reg=saved.reg;
+    if(saved.regs&&typeof saved.regs==='object')state.regs=saved.regs;
+    if(Array.isArray(saved.codes))state.codes=saved.codes;
+    if(typeof saved.prenom==='string')state.prenom=saved.prenom;
+    if(saved.user&&typeof saved.user==='object'&&(saved.user.role==='user'||saved.user.role==='admin')){
+      state.user={id:String(saved.user.id||''),role:saved.user.role,name:String(saved.user.name||'').slice(0,40)};
+    }
+    if(Array.isArray(saved.accounts))state.accounts=saved.accounts;
+    if(Array.isArray(saved.customSessions))state.customSessions=saved.customSessions;
+    if(saved.communeBonus&&typeof saved.communeBonus==='object')state.communeBonus=saved.communeBonus;
+    REPS=Array.isArray(saved.reports)&&saved.reports.length?saved.reports:clone(BASE_REPS);
+  }else{
+    REPS=clone(BASE_REPS);
+  }
+  if(state.reg&&!state.regs[state.reg])state.regs[state.reg]={stage:0};
+  SESSIONS=clone(BASE_SESSIONS).concat(clone(state.customSessions));
+  if(state.sel&&!sessById(state.sel))state.sel=null;
+  if(state.reg&&!sessById(state.reg))state.reg=null;
+  computeCommunes();
+}
 
 /* ---------- helpers ---------- */
 var toastT;
@@ -58,77 +160,11 @@ function go(id){var t=document.getElementById(id);if(!t)return;t.scrollIntoView(
 function sessById(id){return SESSIONS.filter(function(s){return s.id===id})[0]}
 function levelFor(pts){var l=LEVELS[0];LEVELS.forEach(function(x){if(pts>=x.seuil)l=x});return l}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
-
-/* ---------- hero scene ---------- */
-var ITEMS=[
-  ['bottle',560,830,64,-60],['bag',640,800,70,20],['can',880,845,54,35],['cup',960,805,56,-25],['net',1040,850,84,10],['cap',770,862,30,0],['bottle',1120,815,62,70],['jerry',500,780,66,-8],
-  ['bag',1180,870,72,-15],['cap',600,880,28,0],['can',1000,764,50,-70],['cup',420,845,56,40],['net',300,810,80,0],['bottle',1300,840,60,-40],
-  ['bottle',610,660,40,80],['bag',700,610,42,-10],['cap',820,640,22,0],['can',900,590,34,50],['cup',1010,650,36,-30],['bottle',1100,610,36,100],['bag',560,560,34,10],['net',760,560,44,0],
-  ['jerry',950,540,36,-20],['cap',1200,590,22,0],['cup',480,640,34,60],['bag',1260,680,40,5],
-  ['bottle',230,740,62,30],['bag',150,790,66,-20],['can',1400,780,52,20],['net',1330,744,66,0],['cup',360,704,44,25],['bottle',1450,830,58,-70]
-];
-var BAG={x:712,y:722};
-var items=[];
-function buildScene(){
-  var N=ITEMS.length;var g=$('#trash');
-  ITEMS.forEach(function(it,i){
-    var out=el('g',{transform:'translate('+it[1]+' '+it[2]+')'},g);
-    var mv=el('g',{},out);
-    var inner=el('g',{transform:'rotate('+it[4]+')'},mv);
-    var s=it[3];
-    var u=el('use',{x:-s/2,y:-s/2,width:s,height:s},inner);u.setAttribute('href','#t-'+it[0]);
-    var perm=(i*7+3)%N;
-    items.push({mv:mv,x:it[1],y:it[2],s:0.04+(perm/N)*0.80,w:0.16,r:(i%2?1:-1)*(180+(i*23)%140)});
-  });
-  /* waves */
-  var rows=[[500,3,1.1,.28,70,22],[530,4,1.4,.3,78,19],[568,5,1.7,.32,88,17],[614,6,2,.34,100,15],[670,8,2.4,.36,114,13],[730,9,2.8,.38,128,11]];
-  var gw=$('#waves');
-  rows.forEach(function(r){
-    var y=r[0],amp=r[1],wl=r[4];var d='M-400,'+y;
-    for(var x=-400;x<2000;x+=wl){d+=' q'+(wl/4)+','+(-amp)+' '+(wl/2)+',0 t'+(wl/2)+',0'}
-    var p=el('path',{d:d,'stroke-width':r[2],'stroke-opacity':r[3],class:'wave'},gw);
-    p.style.setProperty('--wl',wl+'px');p.style.setProperty('--t',r[5]+'s');
-  });
-  /* sparkles under the sun */
-  var sp=$('#sparkles');var seed=7;
-  function rnd(){seed=(seed*9301+49297)%233280;return seed/233280}
-  for(var k=0;k<46;k++){
-    var y=486+k*5.8+rnd()*4;var spread=10+(y-480)*0.28;var x=960+(rnd()-.5)*spread*2;var w=6+rnd()*(10+(y-480)*.06);
-    var l=el('line',{x1:x-w/2,x2:x+w/2,y1:y,y2:y,stroke:'#FFF6D0','stroke-width':1.6+((y-480)/300)*1.6,'stroke-linecap':'round','stroke-opacity':.55+rnd()*.4,class:'twinkle'},sp);
-    l.style.animationDelay=(-rnd()*2.6)+'s';
-  }
-}
-var last={};
-function render(p){
-  var dirt=1-smooth((p-0.04)/0.92);
-  var remain=0;
-  items.forEach(function(it){
-    var t=clamp((p-it.s)/it.w,0,1);var k=smooth(t);
-    var dx=(BAG.x-it.x)*k,dy=(BAG.y-it.y)*k-Math.sin(Math.PI*k)*90;
-    it.mv.setAttribute('transform','translate('+dx.toFixed(1)+' '+dy.toFixed(1)+') rotate('+(it.r*k).toFixed(0)+') scale('+(1-.88*k).toFixed(3)+')');
-    it.mv.style.opacity=t>0.88?String(Math.max(0,1-(t-0.88)/0.12)):'1';
-    if(t<1)remain++;
-  });
-  $('#dirtySky').setAttribute('opacity',dirt.toFixed(3));
-  $('#dirtySea').setAttribute('opacity',(dirt*0.7).toFixed(3));
-  $('#haze').setAttribute('opacity',(0.32*dirt).toFixed(3));
-  $('#slick').setAttribute('opacity',(0.35*dirt).toFixed(3));
-  $('#sun').setAttribute('opacity',(0.55+0.45*(1-dirt)).toFixed(3));
-  $('#sunGlow').setAttribute('opacity',(0.25+0.75*(1-dirt)).toFixed(3));
-  $('#remain').textContent=remain;
-  var done=remain===0;
-  $('#stage').classList.toggle('done',done);
-  if(last.done!==done){last.done=done;$('#heroLive').textContent=done?'La plage est propre.':''}
-}
-var ticking=false;
+function isRegistered(id){return !!state.regs[id]}
+function regStage(id){return state.regs[id]?state.regs[id].stage:0}
+function isAdmin(){return !!(state.user&&state.user.role==='admin')}
 function onScroll(){
-  if(ticking)return;ticking=true;
-  requestAnimationFrame(function(){
-    ticking=false;
-    var tr=$('#track');
-    if(tr&&tr.offsetParent){var r=tr.getBoundingClientRect();var max=tr.offsetHeight-window.innerHeight;render(clamp(-r.top/max,0,1))}
-    $('#nav').classList.toggle('solid',state.route!=='accueil'||window.scrollY>40);
-  });
+  $('#nav').classList.toggle('solid',state.route!=='accueil'||window.scrollY>40);
 }
 
 /* ---------- map + sessions ---------- */
@@ -147,8 +183,8 @@ var QS=[
 function qById(id){return QS.filter(function(q){return q.id===id})[0]}
 function qName(id){return MAP.sectors[id].nom}
 function qSessions(id){return SESSIONS.filter(function(s){return s.q===id&&(state.filter==='tous'||s.type===state.filter)})}
-function placesLeft(s){return s.places-s.inscrits-(state.reg===s.id?1:0)}
-function pinSvg(t){return '<svg viewBox="0 0 34 42" aria-hidden="true"><path d="M17 40C17 40 3 26 3 16a14 14 0 0 1 28 0c0 10-14 24-14 24z" fill="'+t.color+'" stroke="#fff" stroke-width="2.5"/><text x="17" y="21" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-weight="500" font-size="13" fill="'+t.text+'">'+t.letter+'</text></svg>'}
+function placesLeft(s){return Math.max(0,s.places-s.inscrits-(isRegistered(s.id)?1:0))}
+function pinSvg(t){return '<svg viewBox="0 0 34 42" aria-hidden="true"><path d="M17 40C17 40 3 26 3 16a14 14 0 0 1 28 0c0 10-14 24-14 24z" fill="'+t.color+'" stroke="#fff" stroke-width="2.5"/><text x="17" y="21" text-anchor="middle" font-family="Archivo, sans-serif" font-weight="700" font-size="13" fill="'+t.text+'">'+t.letter+'</text></svg>'}
 var tip,hovQ=null;
 function tipHtml(id){
   var list=qSessions(id),h='<b class="h">'+esc(qName(id))+'</b><span class="sub">'+esc(qById(id).communes)+'</span>';
@@ -176,6 +212,7 @@ function setHover(id,e){
 function selectQ(id,sess){
   if(sess){state.q=id;state.sel=sess}
   else{state.q=state.q===id?null:id;state.sel=null}
+  saveState();
   renderMap();
   if(state.q&&window.matchMedia('(max-width:960px)').matches){var p=$('#qpanel');if(p)p.scrollIntoView({behavior:'smooth',block:'nearest'})}
 }
@@ -196,7 +233,7 @@ function buildMap(){
   sv+='<path class="coast" d="'+MAP.coast+'"/>';
   Object.keys(MAP.sectors).forEach(function(k){var s=MAP.sectors[k];sv+='<text class="ql" x="'+s.xy[0]+'" y="'+s.xy[1]+'">'+esc(s.nom.replace('Presqu’île de Crozon','Presqu’île de Crozon'))+'</text>'});
   sv+='<text class="sea" x="500" y="446" font-size="30">Rade de Brest</text><text class="sea" x="75" y="520" font-size="20">Mer d’Iroise</text><text class="sea" x="170" y="410" font-size="16">Le Goulet</text>'+
-   '<g transform="translate(940 640)"><circle r="22" fill="#fff" fill-opacity=".9" stroke="#0B2545" stroke-width="2"/><path d="M0,-15 L6,5 L0,0 L-6,5 Z" fill="#0B2545"/><text y="19" text-anchor="middle" font-size="10" font-family="IBM Plex Mono, monospace" fill="#0B2545">N</text></g></svg>';
+   '<g transform="translate(940 640)"><circle r="22" fill="#fff" fill-opacity=".9" stroke="#0B2545" stroke-width="2"/><path d="M0,-15 L6,5 L0,0 L-6,5 Z" fill="#0B2545"/><text y="19" text-anchor="middle" font-size="10" font-family="Archivo, sans-serif" font-weight="700" fill="#0B2545">N</text></g></svg>';
   m.insertAdjacentHTML('afterbegin',sv);
   tip=document.createElement('div');tip.className='tip';tip.id='tip';tip.setAttribute('aria-hidden','true');m.appendChild(tip);
   var svg=$('svg',m);
@@ -206,8 +243,19 @@ function buildMap(){
   });
   svg.addEventListener('pointerleave',function(){setHover(null)});
   svg.addEventListener('click',function(e){var q=e.target.closest&&e.target.closest('.q');if(q)selectQ(q.dataset.q)});
-  var PINQ={plouzane:'minou','brest-ouest':'recouvrance','brest-est':'moulinblanc',elorn:'elorn',plougastel:'plougastel',crozon:'roscanvel',daoulas:'daoulas'};
-  function pinPos(s){if(MAP.pins[s.id])return MAP.pins[s.id];var base=MAP.pins[PINQ[s.q]];var n=SESSIONS.filter(function(x){return x.custom&&x.q===s.q}).length;if(base)return [base[0]+3*n,base[1]+4*n];var sc=MAP.sectors[s.q].xy;return [sc[0]/MAP.W*100,sc[1]/MAP.H*100+5]}
+  var PINQ={plouzane:'minou','brest-ouest':'recouvrance','brest-centre':'moulinblanc','brest-est':'moulinblanc',elorn:'elorn',plougastel:'plougastel',crozon:'roscanvel',daoulas:'daoulas'};
+  var SECTOR_CENTER={'brest-centre':[41,24],aulne:[80,90]};
+  function pinPos(s){
+    if(MAP.pins[s.id])return MAP.pins[s.id];
+    if(typeof s.lat==='number'&&typeof s.lng==='number')return geoToMap(s.lat,s.lng);
+    var customInQ=SESSIONS.filter(function(x){return x.custom&&x.q===s.q});
+    var idx=Math.max(0,customInQ.indexOf(s))+1;
+    if(SECTOR_CENTER[s.q])return [SECTOR_CENTER[s.q][0]+3*(idx-1),SECTOR_CENTER[s.q][1]+4*(idx-1)];
+    var base=MAP.pins[PINQ[s.q]];
+    if(base)return [clamp(base[0]+3*idx,4,96),clamp(base[1]+4*idx,6,94)];
+    var sc=MAP.sectors[s.q].xy;return [sc[0]/MAP.W*100,sc[1]/MAP.H*100+5];
+  }
+  function clamp(v,a,b){return Math.min(b,Math.max(a,v))}
   window.pinPos=pinPos;
   window.makePin=function(s){
     var t=TYPES[s.type],pp=pinPos(s);
@@ -221,7 +269,11 @@ function buildMap(){
     b.addEventListener('click',function(){selectQ(s.q,s.id)});
     m.appendChild(b);
   };
-  SESSIONS.forEach(window.makePin);
+  window.syncMapPins=function(){
+    $$('.pin',m).forEach(function(p){p.remove()});
+    SESSIONS.forEach(window.makePin);
+  };
+  window.syncMapPins();
   var qc=$('#qchips');
   Object.keys(MAP.sectors).forEach(function(k){
     var b=document.createElement('button');b.type='button';b.className='qchip';b.dataset.q=k;
@@ -234,25 +286,36 @@ function buildMap(){
   $('#qpanel').addEventListener('click',function(e){
     var b=e.target.closest('button');if(!b)return;
     if(b.dataset.reg)openRegister(b.dataset.reg);
+    else if(b.dataset.unreg){
+      var id=b.dataset.unreg;
+      delete state.regs[id];
+      if(state.reg===id){var rem=Object.keys(state.regs);state.reg=rem.length?rem[0]:null}
+      saveState();renderAll();toast('Inscription annulée');
+    }
+    else if(b.dataset.journey){state.reg=b.dataset.journey;saveState();renderJourney();go('journey')}
     else if(b.dataset.view){var s=sessById(b.dataset.view);selectQ(s.q,s.id)}
-    else if(b.dataset.clear!==undefined){state.q=null;state.sel=null;renderMap()}
+    else if(b.dataset.clear!==undefined){state.q=null;state.sel=null;saveState();renderMap()}
   });
 }
 function buildChips(){
   var box=$('#chips');box.innerHTML='';
   [['tous','Toutes']].concat(Object.keys(TYPES).map(function(k){return [k,TYPES[k].label]})).forEach(function(c){
     var b=document.createElement('button');b.type='button';b.className='chip';b.textContent=c[1];b.setAttribute('aria-pressed',String(state.filter===c[0]));
-    b.addEventListener('click',function(){state.filter=c[0];if(state.sel&&state.filter!=='tous'&&sessById(state.sel).type!==state.filter)state.sel=null;buildChips();renderMap()});
+    b.addEventListener('click',function(){state.filter=c[0];if(state.sel&&state.filter!=='tous'&&sessById(state.sel).type!==state.filter)state.sel=null;saveState();buildChips();renderMap()});
     box.appendChild(b);
   });
 }
-function sessAction(s,withView){
+function sessAction(s){
   var left=placesLeft(s);
-  if(state.reg===s.id)return '<span class="tag" style="color:var(--mer)">Vous êtes inscrit·e</span>';
+  if(isRegistered(s.id)){
+    var st=regStage(s.id);
+    if(st>=2)return '<span class="tag" style="color:#136B3F">Présence validée (+'+s.pts+' Caviar)</span>';
+    return '<span class="tag" style="color:var(--mer)">Vous êtes inscrit·e</span><button type="button" class="btn small" data-journey="'+s.id+'">Voir mon parcours</button><button type="button" class="btn small" data-unreg="'+s.id+'">Se désinscrire</button>';
+  }
   return '<button type="button" class="btn primary" data-reg="'+s.id+'"'+(left<=0?' disabled':'')+'>'+(left<=0?'Session complète':'Je m’inscris')+'</button>';
 }
 function sessCard(s){
-  var t=TYPES[s.type],left=placesLeft(s),pct=Math.round((s.inscrits+(state.reg===s.id?1:0))/s.places*100);
+  var t=TYPES[s.type],left=placesLeft(s),pct=Math.min(100,Math.round((s.inscrits+(isRegistered(s.id)?1:0))/s.places*100));
   return '<li class="sc'+(state.sel===s.id?' sel':'')+'"><div class="row"><span class="tag"><i class="dot" style="background:'+t.color+'"></i>'+t.label+'</span><span class="spts">+'+s.pts+' Caviar</span></div>'+
    '<h4>'+esc(s.nom)+'</h4><div class="ssub">'+esc(s.commune)+' · '+s.jour+' '+s.date+' à '+s.heure+' · '+s.duree+'</div>'+
    '<p style="margin:8px 0">'+esc(s.desc)+'</p><div class="meter" aria-hidden="true"><i style="width:'+pct+'%"></i></div>'+
@@ -318,7 +381,7 @@ function nav(name){try{history.pushState(null,'','#'+name)}catch(e){}show(name,t
 function renderNext(){
   var el=$('#nextSession');if(!el)return;
   var s=SESSIONS[0];if(!s){el.innerHTML='';return}
-  var t=TYPES[s.type],left=placesLeft(s),pct=Math.round((s.inscrits+(state.reg===s.id?1:0))/s.places*100);
+  var t=TYPES[s.type],left=placesLeft(s),pct=Math.min(100,Math.round((s.inscrits+(isRegistered(s.id)?1:0))/s.places*100));
   el.innerHTML='<p class="kicker">Prochaine session</p><h2>'+esc(s.nom)+'</h2>'+
     '<p class="ssub"><span class="tag"><i class="dot" style="background:'+t.color+'"></i>'+t.label+'</span> '+esc(s.commune)+' · '+s.jour+' '+s.date+' à '+s.heure+'</p>'+
     '<div class="meter" aria-hidden="true"><i style="width:'+pct+'%"></i></div>'+
@@ -356,7 +419,10 @@ function renderRef(){
   var ul=$('#refList');if(!ul)return;
   var mine=SESSIONS.filter(function(s){return s.custom});
   if(!mine.length){ul.innerHTML='<li class="empty"><span>Aucune session créée pour l’instant.</span></li>';return}
-  ul.innerHTML=mine.map(function(s){return '<li><span><b>'+esc(s.nom)+'</b><br><span class="ssub">'+esc(qName(s.q))+' · '+s.jour+' '+s.date+' à '+s.heure+' · '+s.inscrits+'/'+s.places+' inscrits</span></span><span class="refbtns"><button type="button" class="btn small" data-agenda="'+s.id+'">Voir</button><button type="button" class="btn small" data-refdel="'+s.id+'" aria-label="Supprimer la session '+esc(s.nom)+'">Supprimer</button></span></li>'}).join('');
+  ul.innerHTML=mine.map(function(s){
+    var regCount=s.inscrits+(isRegistered(s.id)?1:0);
+    return '<li><span><b>'+esc(s.nom)+'</b><br><span class="ssub">'+esc(qName(s.q))+' · '+s.jour+' '+s.date+' à '+s.heure+' · '+regCount+'/'+s.places+' inscrits</span></span><span class="refbtns"><button type="button" class="btn small" data-agenda="'+s.id+'">Voir</button><button type="button" class="btn small" data-refdel="'+s.id+'" aria-label="Supprimer la session '+esc(s.nom)+'">Supprimer</button></span></li>';
+  }).join('');
 }
 function initReferent(){
   var f=$('#refForm');if(!f)return;
@@ -373,17 +439,24 @@ function initReferent(){
     var dt=new Date(dv+'T12:00:00');
     var s={id:'c'+Date.now(),nom:nom,commune:qName(q),q:q,type:ty,jour:dt.toLocaleDateString('fr-FR',{weekday:'short'}),date:dt.toLocaleDateString('fr-FR',{day:'numeric',month:'short'}),heure:h,duree:'2 h',places:pl,inscrits:0,pts:ty==='aube'?70:ty==='runmix'?80:50,custom:true,
       desc:'Session organisée par une association locale. Gants et sacs à prévoir ou à demander au référent.'};
-    SESSIONS.push(s);window.makePin(s);
+    if(f.dataset.lat&&f.dataset.lng){s.lat=parseFloat(f.dataset.lat);s.lng=parseFloat(f.dataset.lng);delete f.dataset.lat;delete f.dataset.lng}
+    state.customSessions.push(s);SESSIONS.push(s);
+    saveState();if(window.syncMapPins)window.syncMapPins();
     f.reset();$('#rfHeure').value='10:00';$('#rfPlaces').value='30';
     refMsg('Session publiée : elle est visible sur la carte.',true);
-    renderRef();renderMap();renderAgenda();renderNext();
+    toast('Session publiée sur la carte');
+    renderAll();
   });
   $('#refList').addEventListener('click',function(e){
     var b=e.target.closest('[data-refdel]');if(!b)return;
-    var id=b.dataset.refdel;SESSIONS=SESSIONS.filter(function(s){return s.id!==id});
-    var pin=$('.pin[data-id="'+id+'"]');if(pin)pin.remove();
-    if(state.sel===id)state.sel=null;if(state.reg===id)state.reg=null;
-    renderRef();renderMap();renderAgenda();renderNext();refMsg('Session supprimée.',true);
+    var id=b.dataset.refdel;
+    state.customSessions=state.customSessions.filter(function(s){return s.id!==id});
+    SESSIONS=SESSIONS.filter(function(s){return s.id!==id});
+    delete state.regs[id];
+    if(state.sel===id)state.sel=null;
+    if(state.reg===id){var rem=Object.keys(state.regs);state.reg=rem.length?rem[0]:null}
+    saveState();if(window.syncMapPins)window.syncMapPins();
+    renderAll();refMsg('Session supprimée.',true);
   });
   renderRef();
 }
@@ -407,9 +480,16 @@ function countUp(el){
   function f(t){if(!t0)t0=t;var p=Math.min(1,(t-t0)/D),e=1-Math.pow(1-p,3);el.textContent=fmt(to*e);if(p<1)requestAnimationFrame(f)}
   requestAnimationFrame(f);
 }
+function renderDemoFigures(){
+  var sum=COMMUNES.reduce(function(a,c){return a+c.kg},0);
+  var t=(sum/1000).toFixed(1);
+  var f1=$('#demoTotalFig'),f2=$('#demoSessFig');
+  if(f1){f1.dataset.to=t;f1.textContent=t.replace('.',',')+' t'}
+  if(f2){f2.dataset.to=String(SESSIONS.length);f2.textContent=String(SESSIONS.length)}
+}
 function initCounters(){
   var box=$('.figures');if(!box||!('IntersectionObserver' in window))return;
-  var done=false,io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting&&!done){done=true;$$('[data-to]',box).forEach(countUp);io.disconnect()}})},{threshold:.3});
+  var done=false,io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting&&!done){done=true;renderDemoFigures();$$('[data-to]',box).forEach(countUp);io.disconnect()}})},{threshold:.3});
   io.observe(box);
 }
 function heroPins(){
@@ -434,14 +514,8 @@ function buildHero(){
 
 
 /* ---------- v9 : signaler un spot sale ---------- */
-var REPS=[
- {id:'r1',nom:'Plage du Moulin Blanc',lat:48.3955,lng:-4.4350,n:2,kind:'Bouteilles et canettes',txt:'Laisse de mer pleine de bouteilles après le coup de vent.',ex:true},
- {id:'r2',nom:'Anse de Kerhuon',lat:48.3985,lng:-4.4055,n:1,kind:'Filets et cordages',txt:'Cordages et bouts de filet pris dans les algues.',ex:true},
- {id:'r3',nom:'Sainte-Anne du Portzic',lat:48.3585,lng:-4.5385,n:3,kind:'Polystyrène et mousse',txt:'Billes de polystyrène sur toute la grève.',ex:true},
- {id:'r4',nom:'Anse de Lauberlac’h',lat:48.3515,lng:-4.3570,n:1,kind:'Plastiques fragmentés',txt:'Petits fragments en haut de plage.',ex:true}
-];
-var KNOWN=[['Fort du Petit Minou',48.3322,-4.6153],['Plage du Moulin Blanc',48.3952,-4.4343],['Quais de Recouvrance',48.3835,-4.4945],['Estuaire de l’Elorn',48.4000,-4.3950],['Anse de Lauberlac’h',48.3503,-4.3547],['Anse de Roscanvel',48.3270,-4.5650],['Anse de Daoulas',48.3600,-4.2700]];
-var repPos=null;
+var KNOWN=[['Fort du Petit Minou',48.3322,-4.6153,'plouzane'],['Plage du Moulin Blanc',48.3952,-4.4343,'brest-est'],['Quais de Recouvrance',48.3835,-4.4945,'brest-ouest'],['Estuaire de l’Elorn',48.4000,-4.3950,'elorn'],['Anse de Lauberlac’h',48.3503,-4.3547,'plougastel'],['Anse de Roscanvel',48.3270,-4.5650,'crozon'],['Anse de Daoulas',48.3600,-4.2700,'daoulas']];
+var repPos=null,pendingPhoto=null;
 function geoToMap(lat,lng){return [224.92451947*lng+14.17299599*lat+362.0683,17.8961957*lng-562.631878*lat+27336.7]}
 function mapToGeo2(px,py){
   var a=224.92451947,b=14.17299599,c=px-362.0683,d=17.8961957,e=-562.631878,f=py-27336.7,det=a*e-b*d;
@@ -451,6 +525,11 @@ function fmtGeo(lat,lng){return Math.abs(lat).toFixed(4).replace('.',',')+(lat>=
 function distM(a,b,c,d){var R=6371000,r=Math.PI/180,x=(d-b)*r*Math.cos((a+c)/2*r),y=(c-a)*r;return R*Math.sqrt(x*x+y*y)}
 function osmUrl(lat,lng){return 'https://www.openstreetmap.org/?mlat='+lat.toFixed(5)+'&mlon='+lng.toFixed(5)+'#map=16/'+lat.toFixed(5)+'/'+lng.toFixed(5)}
 function repColor(n){return n>=3?'#D8372B':n===2?'#E8832A':'#F2B93B'}
+function guessSector(lat,lng){
+  var best='brest-centre',bestD=Infinity;
+  KNOWN.forEach(function(k){var d=distM(lat,lng,k[1],k[2]);if(d<bestD){bestD=d;best=k[3]}});
+  return best;
+}
 function buildRepChart(){
   var svg=$('#repChart');if(!svg)return;
   var W=MAP.W,H=MAP.H;
@@ -478,7 +557,9 @@ function renderRepList(){
   var ul=$('#repList');if(!ul)return;
   ul.innerHTML=REPS.slice().sort(function(a,b){return b.n-a.n}).map(function(r){
     var st=r.n>=3?'<span class="repok">Session proposée à l’association</span>':'<span>Encore '+(3-r.n)+' signalement'+(3-r.n>1?'s':'')+' avant une session</span>';
-    return '<li id="rl-'+r.id+'"><div class="rl-n" style="background:'+repColor(r.n)+'">'+r.n+'</div><div class="rl-b"><b>'+esc(r.nom)+'</b>'+(r.ex?' <span class="tag">Exemple</span>':'')+'<p>'+esc(r.kind)+(r.txt?' : '+esc(r.txt):'')+'</p><p class="ssub">'+fmtGeo(r.lat,r.lng)+' · '+st+'</p></div><a class="btn small" href="'+osmUrl(r.lat,r.lng)+'" target="_blank" rel="noopener">Voir sur OpenStreetMap</a></li>';
+    var img=(r.photo&&r.photo.indexOf('data:image/')===0)?'<img class="rl-photo" src="'+r.photo+'" alt="Photo du spot '+esc(r.nom)+'">':'';
+    var orgBtn=r.n>=3?'<button type="button" class="btn small primary" data-createsess="'+esc(r.id)+'">Organiser une session</button>':'';
+    return '<li id="rl-'+r.id+'"><div class="rl-n" style="background:'+repColor(r.n)+'">'+r.n+'</div><div class="rl-b"><b>'+esc(r.nom)+'</b>'+(r.ex?' <span class="tag">Exemple</span>':'')+'<p>'+esc(r.kind)+(r.txt?' : '+esc(r.txt):'')+'</p>'+img+'<p class="ssub">'+fmtGeo(r.lat,r.lng)+' · '+st+'</p></div><div class="rl-actions">'+orgBtn+'<a class="btn small" href="'+osmUrl(r.lat,r.lng)+'" target="_blank" rel="noopener">Voir sur OpenStreetMap</a></div></li>';
   }).join('');
 }
 function focusRep(id){
@@ -494,16 +575,58 @@ function setRepPos(lat,lng,fromMap){
   $('#repCoord').textContent='Position choisie : '+fmtGeo(lat,lng);
   if(fromMap)$('#repKnown').value='';
 }
+function clearPhotoPreview(){
+  pendingPhoto=null;
+  var inp=$('#repPhoto'),prev=$('#repPhotoPrev');
+  if(inp)inp.value='';
+  if(prev){prev.innerHTML='';prev.hidden=true}
+}
+function readPhotoFile(file){
+  if(!file||!file.type||file.type.indexOf('image/')!==0){clearPhotoPreview();return}
+  var reader=new FileReader();
+  reader.onload=function(ev){
+    var img=new Image();
+    img.onload=function(){
+      var max=480,w=img.width,h=img.height;
+      if(w>max||h>max){if(w>=h){h=Math.round(h*max/w);w=max}else{w=Math.round(w*max/h);h=max}}
+      var c=document.createElement('canvas');c.width=w;c.height=h;
+      var ctx=c.getContext('2d');ctx.drawImage(img,0,0,w,h);
+      pendingPhoto=c.toDataURL('image/jpeg',0.75);
+      var prev=$('#repPhotoPrev');
+      if(prev){
+        prev.hidden=false;
+        prev.innerHTML='<img src="'+pendingPhoto+'" alt="Aperçu de la photo"><span>Photo prête</span><button type="button" class="btn small" id="repPhotoClear">Retirer</button>';
+        $('#repPhotoClear').addEventListener('click',clearPhotoPreview);
+      }
+    };
+    img.src=ev.target.result;
+  };
+  reader.readAsDataURL(file);
+}
 function initReport(){
   var form=$('#reportForm');if(!form)return;
   buildRepChart();renderRepPins();renderRepList();
   var ks=$('#repKnown');ks.innerHTML='<option value="">Choisir…</option>'+KNOWN.map(function(k,i){return '<option value="'+i+'">'+esc(k[0])+'</option>'}).join('');
   ks.addEventListener('change',function(){if(ks.value!==''){var k=KNOWN[+ks.value];setRepPos(k[1],k[2],false)}});
+  $('#repPhoto').addEventListener('change',function(){if(this.files&&this.files[0])readPhotoFile(this.files[0]);else clearPhotoPreview()});
   $('#repLocate').addEventListener('click',function(){
     var c=$('#repCoord');
     if(!navigator.geolocation){c.textContent='La géolocalisation n’est pas disponible ici : touchez la carte ou choisissez un lieu connu.';return}
     c.textContent='Recherche de votre position…';
     navigator.geolocation.getCurrentPosition(function(p){setRepPos(p.coords.latitude,p.coords.longitude,false)},function(){c.textContent='Position refusée ou indisponible : touchez la carte ou choisissez un lieu connu.'},{enableHighAccuracy:true,timeout:10000});
+  });
+  $('#repList').addEventListener('click',function(e){
+    var b=e.target.closest('[data-createsess]');if(!b)return;
+    var r=REPS.filter(function(x){return x.id===b.dataset.createsess})[0];if(!r)return;
+    var rf=$('#refForm');
+    if(rf){
+      $('#rfNom').value=r.nom;
+      $('#rfQ').value=guessSector(r.lat,r.lng);
+      rf.dataset.lat=String(r.lat);rf.dataset.lng=String(r.lng);
+      refMsg('Spot pré-rempli depuis le signalement : choisissez la date et publiez.',true);
+    }
+    nav('referent');
+    setTimeout(function(){var d=$('#rfDate');if(d)d.focus()},60);
   });
   form.addEventListener('submit',function(e){
     e.preventDefault();
@@ -513,12 +636,21 @@ function initReport(){
     var txt=$('#repText').value.trim(),hit=null;
     REPS.forEach(function(r){if(!hit&&distM(r.lat,r.lng,repPos.lat,repPos.lng)<400)hit=r});
     var r;
-    if(hit){hit.n++;hit.txt=txt||hit.txt;r=hit}
-    else{var kn=ks.value!==''?KNOWN[+ks.value][0]:'Spot signalé';r={id:'r'+Date.now(),nom:kn,lat:repPos.lat,lng:repPos.lng,n:1,kind:kind,txt:txt};REPS.push(r)}
-    renderRepPins();renderRepList();
+    if(hit){
+      hit.n++;
+      if(txt)hit.txt=txt;
+      if(pendingPhoto)hit.photo=pendingPhoto;
+      r=hit;
+    }else{
+      var kn=ks.value!==''?KNOWN[+ks.value][0]:'Spot signalé';
+      r={id:'r'+Date.now(),nom:kn,lat:repPos.lat,lng:repPos.lng,n:1,kind:kind,txt:txt};
+      if(pendingPhoto)r.photo=pendingPhoto;
+      REPS.push(r);
+    }
+    saveState();renderRepPins();renderRepList();
     set(r.n>=3?'Merci. Trois signalements ici : une session est proposée à l’association.':'Merci. '+r.n+' signalement'+(r.n>1?'s':'')+' à cet endroit, encore '+(3-r.n)+' avant de proposer une session.',true);
     toast('Signalement enregistré');
-    $('#repText').value='';$('#repPhoto').value='';$('#repKind').value='';focusRep(r.id);
+    $('#repText').value='';$('#repKind').value='';clearPhotoPreview();focusRep(r.id);
   });
 }
 
@@ -551,10 +683,10 @@ function qrSvg(seed){
   return '<svg viewBox="-1 -1 23 23" role="img" aria-label="Illustration du QR code de la session"><rect x="-1" y="-1" width="23" height="23" fill="#fff"/>'+cells+finder(0,0)+finder(14,0)+finder(0,14)+'</svg>';
 }
 function openRegister(id){
-  var s=sessById(id);
+  var s=sessById(id);if(!s)return;
   openModal('<h3 id="dlgTitle">Inscription</h3><p><b>'+esc(s.nom)+'</b>, '+esc(s.commune)+'<br>'+s.jour+' '+s.date+' à '+s.heure+' · '+TYPES[s.type].label+'</p>'+
   '<form id="regForm" novalidate style="margin-top:14px">'+
-  '<div class="field"><label for="rPrenom">Prénom</label><input id="rPrenom" autocomplete="given-name" required></div>'+
+  '<div class="field"><label for="rPrenom">Prénom</label><input id="rPrenom" autocomplete="given-name" value="'+esc((state.user&&state.user.name)||state.prenom||'')+'" required></div>'+
   '<div class="field"><label for="rMail">Adresse e-mail</label><input id="rMail" type="email" autocomplete="email" required placeholder="vous@exemple.fr"></div>'+
   '<label class="check"><input id="rRgpd" type="checkbox"><span>J’accepte que mon prénom et mon e-mail servent uniquement à gérer cette inscription.</span></label>'+
   '<div class="result" id="rErr" role="alert" style="color:#B9321F"></div>'+
@@ -567,7 +699,8 @@ function openRegister(id){
     if(!p){err.textContent='Indiquez votre prénom.';$('#rPrenom').focus();return}
     if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m)){err.textContent='Saisissez une adresse e-mail valide, par exemple vous@exemple.fr.';$('#rMail').focus();return}
     if(!ok){err.textContent='Cochez la case de consentement pour continuer.';$('#rRgpd').focus();return}
-    state.reg=id;state.stage=0;state.prenom=p;state.sel=id;state.q=s.q;
+    state.regs[id]={stage:0};state.reg=id;state.prenom=p;state.sel=id;state.q=s.q;
+    saveState();
     openModal('<h3 id="dlgTitle">À bientôt, '+esc(p)+' !</h3><p>Votre place est réservée. Le jour J, vous scannerez le QR code affiché par l’ambassadeur, à l’arrivée et au départ.</p>'+
     '<div class="ticket">'+qrSvg(id.length*977+13)+'<div><b>'+esc(s.nom)+'</b><br>'+s.jour+' '+s.date+' à '+s.heure+'<br><span class="mono" style="font-size:.8125rem">Illustration du QR de la session</span></div></div>'+
     '<div class="row"><button class="btn primary" type="button" id="rOk">Voir mon parcours</button></div>');
@@ -579,26 +712,40 @@ function openRegister(id){
 /* ---------- journey ---------- */
 function renderJourney(){
   var j=$('#journey');
+  var regIds=Object.keys(state.regs).filter(function(id){return !!sessById(id)});
+  if(!state.reg||!state.regs[state.reg]){
+    state.reg=regIds.length?regIds[0]:null;
+  }
   if(!state.reg){
     j.innerHTML='<h3>Mon parcours de démonstration</h3><p>Inscrivez-vous à une session pour simuler la validation de votre présence et voir arriver votre Caviar.</p>';
     return;
   }
-  var s=sessById(state.reg),st=state.stage;
+  var s=sessById(state.reg),st=regStage(state.reg);
   var steps=[
     {t:'Inscrit·e',sub:s.nom,done:true},
     {t:'Scan à l’arrivée',btn:'Scanner le QR',done:st>=1,now:st===0},
     {t:'Scan au départ',btn:'Scanner le QR',done:st>=2,now:st===1},
     {t:'Caviar crédité',sub:st>=2?'+'+s.pts+' Caviar':'Après les deux scans',done:st>=2}
   ];
-  j.innerHTML='<h3>Mon parcours : '+esc(s.nom)+'</h3><p>'+(st>=2?'Présence validée. Rendez-vous dans les récompenses pour dépenser votre Caviar.':'Simulez le scan du QR code de l’ambassadeur. Le Caviar n’est crédité qu’avec les deux scans.')+'</p><ol class="jsteps">'+
+  var switcher=regIds.length>1?'<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px">'+regIds.map(function(id){
+    var x=sessById(id),done=regStage(id)>=2;
+    return '<button type="button" class="qchip" aria-pressed="'+String(id===state.reg)+'" data-switchreg="'+id+'">'+(done?'✓ ':'')+esc(x.nom)+'</button>';
+  }).join('')+'</div>':'';
+  j.innerHTML=switcher+'<h3>Mon parcours : '+esc(s.nom)+'</h3><p>'+(st>=2?'Présence validée (+10 kg ajoutés pour '+esc(s.commune)+'). Rendez-vous dans les récompenses pour dépenser votre Caviar, ou inscrivez-vous à une autre session.':'Simulez le scan du QR code de l’ambassadeur. Le Caviar n’est crédité qu’avec les deux scans.')+'</p><ol class="jsteps">'+
   steps.map(function(x,i){
     return '<li class="'+(x.done?'ok':'')+(x.now?' now':'')+'"><span><b>'+(x.done?'✓ ':'')+x.t+'</b>'+(x.sub?'<br><span class="ssub">'+esc(x.sub)+'</span>':'')+'</span>'+(x.now&&x.btn?'<button type="button" class="btn primary" data-scan="'+i+'">'+x.btn+'</button>':'')+'</li>';
   }).join('')+'</ol>'+(st>=2?'<div style="margin-top:14px"><button type="button" class="btn" id="toRewards">Voir mes récompenses</button></div>':'');
+  $$('[data-switchreg]',j).forEach(function(b){b.addEventListener('click',function(){state.reg=b.dataset.switchreg;saveState();renderJourney()})});
   $$('[data-scan]',j).forEach(function(b){b.addEventListener('click',function(){
-    state.stage++;
-    if(state.stage===2){state.points+=s.pts;state.lifetime+=s.pts;toast('Présence validée : +'+s.pts+' Caviar');}
-    else toast('Scan d’arrivée enregistré');
-    renderAll();
+    var cur=state.regs[state.reg];if(!cur||cur.stage>=2)return;
+    cur.stage++;
+    if(cur.stage===2){
+      state.points+=s.pts;state.lifetime+=s.pts;
+      state.communeBonus[s.commune]=(state.communeBonus[s.commune]||0)+10;
+      computeCommunes();
+      toast('Présence validée : +'+s.pts+' Caviar');
+    }else toast('Scan d’arrivée enregistré');
+    saveState();renderAll();
   })});
   var tr=$('#toRewards');if(tr)tr.addEventListener('click',function(){nav('recompenses')});
 }
@@ -627,16 +774,21 @@ function renderRewards(){
   if(!state.codes.length){cl.innerHTML='<li><span>Aucun code pour l’instant</span></li>'}
   state.codes.forEach(function(c){
     var li=document.createElement('li');
-    li.innerHTML='<span><code>'+c.code+'</code><br>'+esc(c.titre)+'</span><span class="mono">'+(c.used?'utilisé':'valable')+'</span>';
+    li.innerHTML='<span><code>'+esc(c.code)+'</code><br>'+esc(c.titre)+'</span>'+
+      (c.used?'<span class="mono">utilisé</span>':'<span style="display:flex;align-items:center;gap:8px"><span class="mono">valable</span><button type="button" class="btn small" data-fillcode="'+esc(c.code)+'">Tester</button></span>');
     cl.appendChild(li);
   });
 }
+$('#codes').addEventListener('click',function(e){
+  var b=e.target.closest('[data-fillcode]');if(!b)return;
+  var inp=$('#checkCode');inp.value=b.dataset.fillcode;inp.focus();
+});
 function redeem(o){
   if(state.points<o.cout)return;
   state.points-=o.cout;
   var code='KP-'+o.code+'-'+(1000+Math.floor(Math.random()*9000));
   state.codes.push({code:code,offre:o.id,titre:o.titre,used:false});
-  renderAll();
+  saveState();renderAll();
   openModal('<h3 id="dlgTitle">Votre code est prêt</h3><p>'+esc(o.titre)+'. Offre valable chez : '+esc(o.par)+'. Présentez ce code en caisse : il ne marche qu’une fois.</p>'+
     '<div class="ticket" style="grid-template-columns:1fr;text-align:center"><span class="mono" style="font-size:2rem;font-weight:500">'+code+'</span></div>'+
     '<div class="row"><button class="btn primary" type="button" id="cCopy">Copier le code</button><button class="btn" type="button" id="cOk">Fermer</button></div><div class="result" id="cMsg" role="status"></div>');
@@ -653,12 +805,29 @@ $('#checkForm').addEventListener('submit',function(e){
   var c=state.codes.filter(function(x){return x.code===v})[0];
   if(!c){r.className='result bad';r.textContent='Code inconnu. Vérifiez la saisie.';return}
   if(c.used){r.className='result bad';r.textContent='Code déjà utilisé : refusez l’offre.';return}
-  c.used=true;r.className='result good';r.textContent='Code valide : '+c.titre+'. Il est maintenant marqué comme utilisé.';renderRewards();
+  c.used=true;saveState();
+  r.className='result good';r.textContent='Code valide : '+c.titre+'. Il est maintenant marqué comme utilisé.';
+  renderRewards();
 });
 $('#resetDemo').addEventListener('click',function(){
-  state.points=120;state.lifetime=120;state.reg=null;state.stage=0;state.codes=[];state.sel=null;state.q=null;state.spots=SPOTS.map(function(s){return s.n});
-  $('#checkResult').textContent='';$('#repResult').textContent='';$('#repMeter').style.width='0';
-  renderAll();toast('Démonstration remise à zéro');
+  storageClear();
+  var curRoute=state.route;
+  state=freshState();state.route=curRoute;
+  SESSIONS=clone(BASE_SESSIONS);
+  REPS=clone(BASE_REPS);
+  computeCommunes();
+  repPos=null;clearPhotoPreview();
+  var rs=$('#repSel');if(rs)rs.style.display='none';
+  var rc=$('#repCoord');if(rc)rc.textContent='Touchez la carte pour placer le repère.';
+  var rk=$('#repKnown');if(rk)rk.value='';
+  if($('#checkCode'))$('#checkCode').value='';
+  if($('#checkResult')){$('#checkResult').textContent='';$('#checkResult').className='result'}
+  if($('#repResult')){$('#repResult').textContent='';$('#repResult').className='rfmsg'}
+  if($('#rfMsg')){$('#rfMsg').textContent='';$('#rfMsg').className='rfmsg'}
+  if(window.syncMapPins)window.syncMapPins();
+  buildChips();
+  renderAll();
+  toast('Démonstration remise à zéro');
 });
 
 /* ---------- impact ---------- */
@@ -682,18 +851,125 @@ function renderImpact(){
 }
 
 /* ---------- field ---------- */
-function renderSpots(){return;
-  var sel=$('#repPlace');var cur=sel.value;sel.innerHTML='';
-  SPOTS.forEach(function(s){var o=document.createElement('option');o.value=s.id;o.textContent=s.nom;sel.appendChild(o)});
-  if(cur)sel.value=cur;
+$('#alertGo').addEventListener('click',function(){state.filter='tous';state.sel='moulinblanc';state.q='brest-est';saveState();buildChips();renderMap();nav('sessions')});
+
+function allAccounts(){return BASE_ACCOUNTS.concat(state.accounts||[])}
+function renderAdminReports(){
+  var ul=$('#adminRepList'),st=$('#adminStats');if(!ul||!st)return;
+  var urgent=REPS.filter(function(r){return r.n>=3}).length;
+  st.textContent=SESSIONS.length+' sessions actives · '+REPS.length+' spots signalés'+(urgent?' (dont '+urgent+' à 3+ signalements)':'')+' · '+allAccounts().length+' comptes enregistrés.';
+  if(!REPS.length){ul.innerHTML='<li class="empty"><span>Aucun spot signalé.</span></li>';return}
+  ul.innerHTML=REPS.slice().sort(function(a,b){return b.n-a.n}).map(function(r){
+    return '<li><span><b>'+esc(r.nom)+'</b> ('+r.n+' signalement'+(r.n>1?'s':'')+')<br><span class="ssub">'+esc(r.kind)+(r.txt?' · '+esc(r.txt):'')+'</span></span>'+
+      '<span class="refbtns"><button type="button" class="btn small" data-adminsess="'+esc(r.id)+'">Créer session</button><button type="button" class="btn small" data-admindel="'+esc(r.id)+'">Traité / Supprimer</button></span></li>';
+  }).join('');
 }
-$('#alertGo').addEventListener('click',function(){state.filter='tous';state.sel='moulinblanc';state.q='brest-est';buildChips();renderMap();nav('sessions')});
+function renderAuth(){
+  var btn=$('#authBtn');
+  if(btn){
+    btn.classList.remove('is-admin','is-user');
+    if(state.user){
+      btn.textContent=(isAdmin()?'Admin · ':'Participant · ')+state.user.name;
+      btn.classList.add(isAdmin()?'is-admin':'is-user');
+    }else{
+      btn.textContent='Connexion';
+    }
+  }
+  var gate=$('#refGate'),grid=$('#refGrid'),ap=$('#adminPanel');
+  if(gate&&grid){
+    gate.hidden=isAdmin();
+    grid.hidden=!isAdmin();
+  }
+  if(ap){
+    ap.hidden=!isAdmin();
+    if(isAdmin())renderAdminReports();
+  }
+}
+function openAuthModal(defaultHint){
+  var mode='login';
+  function draw(){
+    var isLogin=mode==='login';
+    openModal('<h3 id="dlgTitle">'+(isLogin?'Connexion':'Créer un compte participant')+'</h3>'+
+      '<div class="auth-tabs" role="tablist">'+
+        '<button type="button" class="chip" data-amode="login" aria-pressed="'+String(isLogin)+'">Se connecter</button>'+
+        '<button type="button" class="chip" data-amode="signup" aria-pressed="'+String(!isLogin)+'">Créer un compte</button>'+
+      '</div>'+
+      (isLogin?'<p class="auth-hint">Comptes démo : <b>admin</b> / <b>admin</b> (Admin) · <b>lucas</b> / <b>lucas</b> (Participant)</p>':'')+
+      '<form id="authForm" novalidate>'+
+      '<div class="field"><label for="aId">Identifiant</label><input id="aId" autocomplete="username" maxlength="40" placeholder="'+(defaultHint==='admin'?'admin':'Ex. lucas')+'" value="'+(isLogin&&defaultHint==='admin'?'admin':'')+'" required></div>'+
+      (!isLogin?'<div class="field"><label for="aName">Prénom</label><input id="aName" autocomplete="given-name" maxlength="40" placeholder="Ex. Maël" required></div>':'')+
+      '<div class="field"><label for="aPass">Mot de passe</label><input id="aPass" type="password" autocomplete="'+(isLogin?'current-password':'new-password')+'" maxlength="40" required></div>'+
+      '<div class="result" id="aErr" role="alert" style="color:#B9321F"></div>'+
+      '<div class="row"><button class="btn primary" type="submit">'+(isLogin?'Se connecter':'Créer et se connecter')+'</button>'+
+        (state.user?'<button class="btn" type="button" id="aLogout">Se déconnecter</button>':'')+
+        '<button class="btn" type="button" id="aCancel">Fermer</button></div></form>');
+    $$('[data-amode]',$('#dialog')).forEach(function(b){
+      b.addEventListener('click',function(){mode=b.dataset.amode;draw()});
+    });
+    $('#aCancel').addEventListener('click',closeModal);
+    var lo=$('#aLogout');
+    if(lo)lo.addEventListener('click',function(){
+      state.user=null;saveState();closeModal();renderAll();toast('Déconnecté');
+    });
+    $('#authForm').addEventListener('submit',function(e){
+      e.preventDefault();
+      var id=$('#aId').value.trim().toLowerCase(),pass=$('#aPass').value,err=$('#aErr');
+      if(!id){err.textContent='Indiquez un identifiant.';$('#aId').focus();return}
+      if(!pass){err.textContent='Indiquez un mot de passe.';$('#aPass').focus();return}
+      if(isLogin){
+        var acc=allAccounts().filter(function(a){return a.id.toLowerCase()===id&&a.pass===pass})[0];
+        if(!acc){err.textContent='Identifiant ou mot de passe incorrect.';$('#aPass').focus();return}
+        state.user={id:acc.id,role:acc.role,name:acc.name};
+        if(!state.prenom)state.prenom=acc.name;
+        saveState();closeModal();renderAll();
+        toast('Connecté en tant que '+(acc.role==='admin'?'Admin':'Participant')+' ('+acc.name+')');
+      }else{
+        var nm=$('#aName').value.trim();
+        if(!nm){err.textContent='Indiquez votre prénom.';$('#aName').focus();return}
+        if(pass.length<4){err.textContent='Mot de passe : 4 caractères minimum.';$('#aPass').focus();return}
+        if(allAccounts().some(function(a){return a.id.toLowerCase()===id})){err.textContent='Cet identifiant existe déjà.';$('#aId').focus();return}
+        var nAcc={id:id,pass:pass,role:'user',name:nm};
+        state.accounts.push(nAcc);
+        state.user={id:nAcc.id,role:nAcc.role,name:nAcc.name};
+        if(!state.prenom)state.prenom=nAcc.name;
+        saveState();closeModal();renderAll();
+        toast('Compte créé et connecté ('+nAcc.name+')');
+      }
+    });
+  }
+  draw();
+}
 
 /* ---------- orchestrate ---------- */
-function renderAll(){renderMap();renderJourney();renderRewards();renderImpact();renderNext()}
-function start(saved){
-  if(saved&&typeof saved.points==='number'){for(var k in saved){if(k!=='route')state[k]=saved[k]}}
-  buildMap();buildChips();renderSpots();renderAll();buildHero();renderAgenda();initCounters();initNavGroups();initReferent();initReport();
+function renderAll(){
+  renderAuth();renderMap();renderJourney();renderRewards();renderImpact();renderNext();
+  renderAgenda();renderRef();renderRepPins();renderRepList();renderDemoFigures();
+  if($('#heroPins'))heroPins();
+}
+function start(){
+  loadState();
+  buildMap();buildChips();buildHero();initCounters();initNavGroups();initReferent();initReport();
+  renderAll();
+  var ab=$('#authBtn');if(ab)ab.addEventListener('click',function(){openAuthModal()});
+  var rl=$('#refLoginAdmin');if(rl)rl.addEventListener('click',function(){openAuthModal('admin')});
+  var ar=$('#adminRepList');
+  if(ar)ar.addEventListener('click',function(e){
+    var del=e.target.closest('[data-admindel]');
+    if(del){
+      var id=del.dataset.admindel;
+      REPS=REPS.filter(function(r){return r.id!==id});
+      saveState();renderAll();toast('Signalement marqué comme traité');
+      return;
+    }
+    var cs=e.target.closest('[data-adminsess]');
+    if(cs){
+      var r=REPS.filter(function(x){return x.id===cs.dataset.adminsess})[0];if(!r)return;
+      $('#rfNom').value=r.nom;$('#rfQ').value=guessSector(r.lat,r.lng);
+      $('#refForm').dataset.lat=String(r.lat);$('#refForm').dataset.lng=String(r.lng);
+      refMsg('Spot pré-rempli : choisissez la date et publiez.',true);
+      $('#rfDate').focus();
+    }
+  });
   $$('.nextband').forEach(function(nb){
     var nx=NEXT[nb.dataset.next];if(!nx)return;
     $('.wrap',nb).innerHTML='<button type="button" class="next" data-route="'+nx.to+'"><span><small>'+nx.k+'</small><b>'+nx.t+'</b><span class="d">'+nx.d+'</span></span><i aria-hidden="true">→</i></button>';
@@ -705,7 +981,7 @@ function start(saved){
     var cp=e.target.closest&&e.target.closest('[data-copy]');
     if(cp){e.preventDefault();copySession(cp.dataset.copy);return}
     var ag=e.target.closest&&e.target.closest('[data-agenda]');
-    if(ag){e.preventDefault();var ss=sessById(ag.dataset.agenda);state.q=ss.q;state.sel=ss.id;renderMap();nav('sessions');return}
+    if(ag){e.preventDefault();var ss=sessById(ag.dataset.agenda);if(ss){state.q=ss.q;state.sel=ss.id;saveState();renderMap();nav('sessions')}return}
     var a=e.target.closest&&e.target.closest('[data-route],[data-go]');if(!a)return;
     e.preventDefault();
     if(a.dataset.route)nav(a.dataset.route);else go(a.dataset.go);
@@ -714,11 +990,8 @@ function start(saved){
   document.addEventListener('keydown',function(e){if(e.key==='Escape'&&$('#nav').classList.contains('open')){closeMenu();$('#burger').focus()}});
   window.addEventListener('popstate',function(){show(readHash(),false)});
   window.addEventListener('hashchange',function(){if(readHash()!==state.route)show(readHash(),false)});
+  window.addEventListener('pagehide',saveState);
   show(readHash(),false);
-  try{if(window.claude&&window.claude.hot&&window.claude.hot.snapshot)window.claude.hot.snapshot(function(){return JSON.parse(JSON.stringify(state))})}catch(e){}
 }
-try{
-  if(window.claude&&window.claude.hot&&window.claude.hot.ready)window.claude.hot.ready(start);
-  else start((window.claude&&window.claude.hot&&window.claude.hot.data)||{});
-}catch(e){start({})}
+start();
 })();

@@ -692,4 +692,27 @@ footer .mono{font-family:var(--body);font-size:.9375rem}
 .replist p{margin:2px 0 0;font-size:1rem}
 .rl-n{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-family:var(--display);font-weight:800;color:var(--encre)}
 .repok{color:#136B3F;font-weight:600}
-@media(max-width:640px){.replist li{grid-template-columns:40px 1fr}.replist li .btn{grid-column:2;justify-self:start}}
+@media(max-width:640px){.replist li{grid-template-columns:40px 1fr}.replist li .rl-actions{grid-column:2;justify-self:start}}
+.rep-photoprev{display:flex;align-items:center;gap:12px;padding:8px 10px;border:1px solid var(--ligne);border-radius:3px;background:var(--brume)}
+.rep-photoprev[hidden]{display:none}
+.rep-photoprev img{width:64px;height:48px;object-fit:cover;border-radius:2px;border:1px solid var(--encre)}
+.rl-photo{display:block;margin-top:8px;max-width:180px;max-height:110px;width:auto;height:auto;object-fit:cover;border-radius:3px;border:1px solid var(--ligne)}
+.rl-actions{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
+.codes .btn.small{min-height:30px;padding:0 10px;font-size:.8125rem;border-color:rgba(255,255,255,.5);color:#fff}
+.codes .btn.small:hover{background:#fff;color:var(--encre);border-color:#fff}
+.auth-btn{margin-left:6px;white-space:nowrap}
+.auth-btn.is-admin{background:var(--encre);color:#fff;border-color:var(--encre)}
+.auth-btn.is-user{background:var(--brume);border-color:var(--encre)}
+.ref-gate{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;margin-top:24px;padding:18px 20px;border:2px dashed var(--encre);border-radius:3px;background:var(--brume)}
+.ref-gate[hidden]{display:none}
+.ref-grid[hidden]{display:none}
+.auth-roles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0 14px}
+.auth-role{display:flex;flex-direction:column;gap:4px;padding:12px;border:1.5px solid var(--ligne);border-radius:3px;background:var(--ecume);cursor:pointer;text-align:left}
+.auth-role[aria-pressed="true"]{border-color:var(--encre);background:var(--brume);box-shadow:inset 3px 0 0 var(--corail)}
+.auth-role b{font-family:var(--display);font-size:1rem}
+.auth-role span{font-size:.8125rem;color:var(--granit)}
+.auth-tabs{display:flex;gap:8px;margin:10px 0 14px}
+.auth-hint{font-size:.8125rem;color:var(--granit);background:var(--brume);padding:8px 10px;border-radius:3px;margin:8px 0 12px}
+.admin-panel{margin-top:32px;padding-top:24px;border-top:2px solid var(--encre)}
+.admin-panel[hidden]{display:none}
+.admin-panel h3{font-size:1.4rem;margin-bottom:6px}
