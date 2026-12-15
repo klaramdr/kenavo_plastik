@@ -58,7 +58,7 @@ var BASE_ACCOUNTS=[
 
 function clone(v){return JSON.parse(JSON.stringify(v))}
 function freshState(){
-  return {points:120,lifetime:120,filter:'tous',sel:null,q:null,reg:null,regs:{},codes:[],prenom:'',user:null,accounts:[],customSessions:[],communeBonus:{},route:'accueil'};
+  return {points:120,lifetime:120,filter:'tous',sel:null,q:null,reg:null,regs:{},codes:[],prenom:'',user:null,accounts:[],customSessions:[],communeBonus:{},route:'accueil',ref:{bilans:{},checks:{},presents:{}}};
 }
 var SESSIONS=clone(BASE_SESSIONS);
 var COMMUNES=clone(BASE_COMMUNES);
@@ -115,7 +115,8 @@ function saveState(){
     accounts:state.accounts,
     customSessions:state.customSessions,
     reports:REPS,
-    communeBonus:state.communeBonus
+    communeBonus:state.communeBonus,
+    ref:state.ref
   }));
 }
 
@@ -142,6 +143,7 @@ function loadState(){
     if(Array.isArray(saved.accounts))state.accounts=saved.accounts;
     if(Array.isArray(saved.customSessions))state.customSessions=saved.customSessions;
     if(saved.communeBonus&&typeof saved.communeBonus==='object')state.communeBonus=saved.communeBonus;
+    if(saved.ref&&typeof saved.ref==='object'){state.ref={bilans:saved.ref.bilans||{},checks:saved.ref.checks||{},presents:saved.ref.presents||{}}}
     REPS=Array.isArray(saved.reports)&&saved.reports.length?saved.reports:clone(BASE_REPS);
   }else{
     REPS=clone(BASE_REPS);
@@ -606,10 +608,10 @@ function refMsg(t,ok){var m=$('#rfMsg');m.textContent=t;m.className='rfmsg '+(ok
 function renderRef(){
   var ul=$('#refList');if(!ul)return;
   var mine=SESSIONS.filter(function(s){return s.custom});
-  if(!mine.length){ul.innerHTML='<li class="empty"><span>Aucune session créée pour l’instant.</span></li>';return}
+  if(!mine.length){ul.innerHTML='<li class="empty"><span>Aucun événement créé pour l’instant. Remplissez le formulaire pour publier le premier.</span></li>';return}
   ul.innerHTML=mine.map(function(s){
     var regCount=s.inscrits+(isRegistered(s.id)?1:0);
-    return '<li><span><b>'+esc(s.nom)+'</b><br><span class="ssub">'+esc(qName(s.q))+' · '+s.jour+' '+s.date+' à '+s.heure+' · '+regCount+'/'+s.places+' inscrits</span></span><span class="refbtns"><button type="button" class="btn small" data-agenda="'+s.id+'">Voir</button><button type="button" class="btn small" data-refdel="'+s.id+'" aria-label="Supprimer la session '+esc(s.nom)+'">Supprimer</button></span></li>';
+    return '<li><span><b>'+esc(s.nom)+'</b><br><span class="ssub">'+esc(qName(s.q))+' · '+s.jour+' '+s.date+' à '+s.heure+' · '+regCount+'/'+s.places+' inscrits</span></span><span class="refbtns"><button type="button" class="btn small" data-refedit="'+s.id+'">Modifier</button><button type="button" class="btn small" data-refdup="'+s.id+'">Dupliquer</button><button type="button" class="btn small" data-refdel="'+s.id+'" aria-label="Supprimer l’événement '+esc(s.nom)+'">Supprimer</button></span></li>';
   }).join('');
 }
 function initReferent(){
@@ -625,12 +627,19 @@ function initReferent(){
     if(!h)return refMsg('Choisissez une heure.',false);
     if(!(pl>=5&&pl<=200))return refMsg('Le nombre de places doit être compris entre 5 et 200.',false);
     var dt=new Date(dv+'T12:00:00');
-    var s={id:'c'+Date.now(),nom:nom,commune:qName(q),q:q,type:ty,jour:dt.toLocaleDateString('fr-FR',{weekday:'short'}),date:dt.toLocaleDateString('fr-FR',{day:'numeric',month:'short'}),heure:h,duree:'2 h',places:pl,inscrits:0,pts:ty==='aube'?70:ty==='runmix'?80:50,custom:true,
-      desc:'Session organisée par une association locale. Gants et sacs à prévoir ou à demander au référent.'};
+    var descV=($('#rfDesc').value||'').trim()||'Session organisée par une association locale. Gants et sacs à prévoir ou à demander au référent.';
+    if(window.refEditId){
+      var eid=window.refEditId;
+      [state.customSessions,SESSIONS].forEach(function(arr){arr.forEach(function(x){if(x.id===eid){x.nom=nom;x.commune=qName(q);x.q=q;x.type=ty;x.jour=dt.toLocaleDateString('fr-FR',{weekday:'short'});x.date=dt.toLocaleDateString('fr-FR',{day:'numeric',month:'short'});x.heure=h;x.places=pl;x.pts=ty==='aube'?70:ty==='runmix'?80:50;x.desc=descV;x.iso=dv}})});
+      saveState();if(window.syncMapPins)window.syncMapPins();
+      window.refEditEnd();refMsg('Événement modifié.',true);toast('Événement modifié');renderAll();return;
+    }
+    var s={id:'c'+Date.now(),nom:nom,commune:qName(q),q:q,type:ty,jour:dt.toLocaleDateString('fr-FR',{weekday:'short'}),date:dt.toLocaleDateString('fr-FR',{day:'numeric',month:'short'}),heure:h,duree:'2 h',places:pl,inscrits:0,pts:ty==='aube'?70:ty==='runmix'?80:50,custom:true,iso:dv,
+      desc:descV};
     if(f.dataset.lat&&f.dataset.lng){s.lat=parseFloat(f.dataset.lat);s.lng=parseFloat(f.dataset.lng);delete f.dataset.lat;delete f.dataset.lng}
     state.customSessions.push(s);SESSIONS.push(s);
     saveState();if(window.syncMapPins)window.syncMapPins();
-    f.reset();$('#rfHeure').value='10:00';$('#rfPlaces').value='30';
+    f.reset();$('#rfHeure').value='10:00';$('#rfPlaces').value='30';$('#rfDesc').value='';
     refMsg('Session publiée : elle est visible sur la carte.',true);
     toast('Session publiée sur la carte');
     renderAll();
@@ -1063,14 +1072,11 @@ function renderAuth(){
       btn.textContent='Connexion';
     }
   }
-  var gate=$('#refGate'),grid=$('#refGrid'),ap=$('#adminPanel');
-  if(gate&&grid){
-    gate.hidden=isAdmin();
-    grid.hidden=!isAdmin();
-  }
-  if(ap){
-    ap.hidden=!isAdmin();
-    if(isAdmin())renderAdminReports();
+  var gate=$('#refGate'),app=$('#refApp');
+  if(gate)gate.hidden=isAdmin();
+  if(app){
+    app.hidden=!isAdmin();
+    if(isAdmin()){renderAdminReports();if(window.renderRefDash)window.renderRefDash()}
   }
 }
 function openAuthModal(defaultHint){
@@ -1134,9 +1140,143 @@ function renderAll(){
   renderAgenda();renderRef();renderRepPins();renderRepList();renderDemoFigures();
   if($('#heroPins'))heroPins();
 }
+/* ---------- espace référent : tableau de bord, inscriptions, bilan, administratif ---------- */
+var REF_CHECKS=[
+  {k:'autor',t:'Autorisation de la commune (occupation du site)'},
+  {k:'assur',t:'Assurance de l’association à jour'},
+  {k:'matos',t:'Gants, sacs et pinces prêts pour tous les inscrits'},
+  {k:'tri',t:'Point de tri et de pesée prévu (bacs ou benne)'},
+  {k:'secours',t:'Une trousse de premiers secours et un référent sécurité'},
+  {k:'com',t:'Annonce diffusée (réseaux, club, école)'}
+];
+var DEMO_PRENOMS=['Maëlle','Yann','Gwenaëlle','Erwan','Soizic','Ronan','Anaïs','Tangi','Morgane','Pierrick','Nolwenn','Loïc','Clara','Hugo','Enora','Killian','Lina','Mathis','Azénor','Julien','Camille','Théo','Marion','Gaël','Inès','Alan','Louane','Paul','Ewen','Sarah'];
+function refSessions(){return SESSIONS.slice()}
+function refCount(s){return s.inscrits+(isRegistered(s.id)?1:0)}
+function refNames(s){
+  var n=refCount(s),h=0,i;for(i=0;i<s.id.length;i++)h=(h*31+s.id.charCodeAt(i))>>>0;
+  var out=[];for(i=0;i<n;i++)out.push(DEMO_PRENOMS[(h+i*7)%DEMO_PRENOMS.length]+' '+String.fromCharCode(65+((h>>3)+i*5)%26)+'.');
+  return out;
+}
+function refPresent(id){return (state.ref.presents[id]=state.ref.presents[id]||{})}
+function refChecks(id){return (state.ref.checks[id]=state.ref.checks[id]||{})}
+function selOptions(sel,keep){
+  var cur=keep||sel.value;
+  sel.innerHTML=SESSIONS.map(function(s){return '<option value="'+s.id+'">'+esc(s.nom)+' · '+s.jour+' '+s.date+'</option>'}).join('');
+  if(cur&&sessById(cur))sel.value=cur;
+}
+function renderRefStats(){
+  var st=$('#refStats');if(!st)return;
+  var ins=0,pl=0,kg=0,bil=0;
+  SESSIONS.forEach(function(s){ins+=refCount(s);pl+=s.places});
+  Object.keys(state.ref.bilans).forEach(function(k){if(sessById(k)){kg+=state.ref.bilans[k].kg||0;bil++}});
+  var tile=function(v,l){return '<div class="rs"><b>'+v+'</b><span>'+l+'</span></div>'};
+  st.innerHTML=tile(SESSIONS.length,'événements publiés')+tile(ins+' / '+pl,'places réservées')+tile(REPS.length,'spots signalés')+tile(String(kg).replace('.',',')+' kg','ramassés (bilans saisis)');
+  var todo=[];
+  SESSIONS.forEach(function(s){
+    var ch=refChecks(s.id),done=REF_CHECKS.filter(function(c){return ch[c.k]}).length;
+    if(done<REF_CHECKS.length)todo.push('<li><span><b>'+esc(s.nom)+'</b> · '+s.jour+' '+s.date+'<br><span class="ssub">Préparation : '+done+'/'+REF_CHECKS.length+' points validés</span></span><span class="refbtns"><button type="button" class="btn small" data-rgo="admin" data-rsel="'+s.id+'">Compléter</button></span></li>');
+    if(!state.ref.bilans[s.id]&&s.custom)todo.push('<li><span><b>'+esc(s.nom)+'</b><br><span class="ssub">Bilan à saisir après la session</span></span><span class="refbtns"><button type="button" class="btn small" data-rgo="inscr" data-rsel="'+s.id+'">Saisir le bilan</button></span></li>');
+  });
+  var big=REPS.filter(function(r){return r.n>=3});
+  big.forEach(function(r){todo.push('<li><span><b>'+esc(r.nom)+'</b><br><span class="ssub">'+r.n+' signalements : une session est proposée</span></span><span class="refbtns"><button type="button" class="btn small" data-rgo="reports">Voir</button></span></li>')});
+  $('#refTodo').innerHTML=todo.length?todo.join(''):'<li class="empty"><span>Rien à faire pour l’instant.</span></li>';
+}
+function renderInscr(){
+  var sel=$('#inSel'),box=$('#inBody');if(!sel||!box)return;
+  selOptions(sel);var s=sessById(sel.value);if(!s){box.innerHTML='';return}
+  var n=refCount(s),pct=Math.min(100,Math.round(n/s.places*100)),names=refNames(s),pr=refPresent(s.id),b=state.ref.bilans[s.id]||null;
+  var presents=names.filter(function(x,i){return pr[i]}).length;
+  box.innerHTML='<div class="ref-two"><div><h3>'+n+' inscrits sur '+s.places+'</h3><div class="meter" aria-hidden="true"><i style="width:'+pct+'%"></i></div>'+
+    '<p class="ssub">Liste d’exemple pour la démonstration. Cochez les personnes présentes le jour J.</p>'+
+    '<ul class="reflist checklist">'+(names.length?names.map(function(x,i){return '<li><label><input type="checkbox" data-pres="'+i+'"'+(pr[i]?' checked':'')+'> '+esc(x)+'</label></li>'}).join(''):'<li class="empty"><span>Aucun inscrit pour l’instant.</span></li>')+'</ul>'+
+    '<div class="refbtns wide"><button type="button" class="btn small" data-dl="emarg">Feuille d’émargement (.csv)</button></div></div>'+
+    '<form class="refform" id="bilanForm" novalidate><h3>Bilan de la session</h3><p class="ssub">'+presents+' présent'+(presents>1?'s':'')+' sur '+n+' inscrits.</p>'+
+    '<div class="two"><label>Déchets ramassés (kg)<input id="blKg" type="number" min="0" step="0.5" value="'+(b?b.kg:'')+'" required></label><label>Bénévoles présents<input id="blBen" type="number" min="0" value="'+(b?b.ben:presents)+'" required></label></div>'+
+    '<label>Ce qu’on a trouvé (facultatif)<textarea id="blNote" rows="3" maxlength="300" placeholder="Ex. surtout des filets, du polystyrène et des bouteilles.">'+esc(b?b.note||'':'')+'</textarea></label>'+
+    '<p class="rfmsg" id="blMsg" role="status" aria-live="polite"></p><button type="submit" class="btn primary">'+(b?'Mettre à jour le bilan':'Clôturer la session')+'</button></form></div>';
+  $('#bilanForm').addEventListener('submit',function(e){
+    e.preventDefault();var kg=parseFloat($('#blKg').value),bn=parseInt($('#blBen').value,10),m=$('#blMsg');
+    if(!(kg>=0)||!(bn>=0)){m.textContent='Indiquez le poids ramassé et le nombre de bénévoles.';m.className='rfmsg err';return}
+    state.ref.bilans[s.id]={kg:kg,ben:bn,note:$('#blNote').value.trim()};
+    saveState();toast('Bilan enregistré');renderRefDash();
+  });
+}
+function renderAdmin(){
+  var sel=$('#adSel'),box=$('#adBody');if(!sel||!box)return;
+  selOptions(sel);var s=sessById(sel.value);if(!s){box.innerHTML='';return}
+  var ch=refChecks(s.id),done=REF_CHECKS.filter(function(c){return ch[c.k]}).length,pct=Math.round(done/REF_CHECKS.length*100);
+  box.innerHTML='<div class="ref-two"><div><h3>Préparation : '+done+' sur '+REF_CHECKS.length+'</h3><div class="meter" aria-hidden="true"><i style="width:'+pct+'%"></i></div>'+
+    '<ul class="reflist checklist">'+REF_CHECKS.map(function(c){return '<li><label><input type="checkbox" data-chk="'+c.k+'"'+(ch[c.k]?' checked':'')+'> '+esc(c.t)+'</label></li>'}).join('')+'</ul></div>'+
+    '<div><h3>Documents prêts à l’emploi</h3><p class="ssub">Des modèles remplis avec les infos de l’événement. À relire avant envoi.</p><ul class="reflist">'+
+    '<li><span><b>Demande d’autorisation à la commune</b></span><button type="button" class="btn small" data-dl="courrier">Télécharger</button></li>'+
+    '<li><span><b>Feuille d’émargement</b></span><button type="button" class="btn small" data-dl="emarg">Télécharger</button></li>'+
+    '<li><span><b>Charte du bénévole</b></span><button type="button" class="btn small" data-dl="charte">Télécharger</button></li>'+
+    '<li><span><b>Texte d’annonce</b></span><button type="button" class="btn small" data-dl="annonce">Copier</button></li></ul></div></div>';
+}
+function refDoc(kind,s){
+  var d=s.jour+' '+s.date,hd='Kenavo Plastik · '+s.nom+' ('+s.commune+') · '+d+' à '+s.heure+' · '+s.duree;
+  if(kind==='emarg'){
+    var names=refNames(s),pr=refPresent(s.id);
+    return {name:'emargement-'+s.id+'.csv',mime:'text/csv;charset=utf-8',body:'﻿Nom;Présent;Signature\n'+names.map(function(x,i){return x+';'+(pr[i]?'oui':'')+';'}).join('\n')+'\n'};
+  }
+  if(kind==='courrier')return {name:'demande-autorisation-'+s.id+'.txt',mime:'text/plain;charset=utf-8',body:
+'Objet : demande d’autorisation pour une session de ramassage de déchets\n\nMadame, Monsieur,\n\nNotre association souhaite organiser une session de ramassage de déchets, ouverte aux habitants, sur le site suivant : '+s.nom+', '+s.commune+'.\n\nDate : '+d+', à '+s.heure+' (durée prévue : '+s.duree+').\nParticipants attendus : jusqu’à '+s.places+' personnes.\nMatériel : gants, sacs et pinces fournis par nos soins. Les déchets seront triés puis déposés dans un point de collecte à convenir avec vos services.\n\nNous vous remercions de bien vouloir nous confirmer l’autorisation d’utiliser le site et, si possible, la mise à disposition d’un bac ou d’une benne.\n\nCordialement,\n[Nom du référent] · [Association] · [Téléphone]\n'};
+  if(kind==='charte')return {name:'charte-benevole.txt',mime:'text/plain;charset=utf-8',body:
+'Charte du bénévole · '+hd+'\n\n1. Je porte des gants et des chaussures fermées.\n2. Je ne touche pas aux seringues, aux produits chimiques ni aux objets suspects : je préviens le référent.\n3. Je reste sur le site indiqué et je surveille la marée.\n4. Je trie ce que je ramasse et je le dépose au point de tri.\n5. Je respecte la faune et la flore : je laisse les algues sur la laisse de mer.\n6. Je suis les consignes du référent.\n\nNom : ____________   Signature : ____________\n'};
+  return {name:'annonce.txt',mime:'text/plain;charset=utf-8',body:'Rendez-vous le '+d+' à '+s.heure+' : '+s.nom+' ('+s.commune+'). Ramassage de déchets en rade de Brest, dans la bonne humeur. Gants et sacs fournis, +'+s.pts+' Caviar à la clé. Inscription sur Kenavo Plastik. Personne ne ramasse le plastique… mais Homard si !'};
+}
+function refDownload(kind,id){
+  var s=sessById(id);if(!s)return;var d=refDoc(kind,s);
+  if(kind==='annonce'){try{navigator.clipboard.writeText(d.body).then(function(){toast('Annonce copiée.')},function(){toast(d.body)})}catch(e){toast(d.body)}return}
+  try{var url=URL.createObjectURL(new Blob([d.body],{type:d.mime})),a=document.createElement('a');a.href=url;a.download=d.name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url)},800);toast('Document téléchargé.')}catch(e){toast('Téléchargement impossible dans ce navigateur.')}
+}
+function renderRefDash(){renderRefStats();renderInscr();renderAdmin();renderRef()}
+window.renderRefDash=renderRefDash;
+function refTab(name,focus){
+  $$('[data-rtab]').forEach(function(b){var on=b.dataset.rtab===name;b.setAttribute('aria-selected',String(on));b.tabIndex=on?0:-1;if(on&&focus)b.focus()});
+  $$('.ref-panel').forEach(function(p){p.hidden=p.id!=='rp-'+name});
+}
+window.refEditEnd=function(){
+  window.refEditId=null;var f=$('#refForm');f.reset();$('#rfHeure').value='10:00';$('#rfPlaces').value='30';$('#rfDesc').value='';
+  $('#rfTitle').textContent='Nouvel événement';$('#rfSubmit').textContent='Publier sur la carte';$('#rfCancel').hidden=true;
+};
+function refEdit(id,dup){
+  var s=sessById(id);if(!s)return;
+  refTab('events');
+  $('#rfNom').value=dup?s.nom+' (copie)':s.nom;$('#rfQ').value=s.q;$('#rfHeure').value=s.heure;$('#rfPlaces').value=s.places;$('#rfType').value=s.type;$('#rfDesc').value=s.desc||'';
+  $('#rfDate').value=s.iso||'';
+  if(dup){window.refEditId=null;$('#rfTitle').textContent='Dupliquer un événement';$('#rfSubmit').textContent='Publier sur la carte';$('#rfCancel').hidden=true;refMsg('Choisissez la nouvelle date puis publiez.',true)}
+  else{window.refEditId=id;$('#rfTitle').textContent='Modifier l’événement';$('#rfSubmit').textContent='Enregistrer les modifications';$('#rfCancel').hidden=false;refMsg('',true)}
+  $('#rfNom').focus();
+}
+function initRefDash(){
+  var app=$('#refApp');if(!app)return;
+  app.addEventListener('click',function(e){
+    var t=e.target.closest('[data-rtab]');if(t){refTab(t.dataset.rtab);return}
+    var g=e.target.closest('[data-rgo]');
+    if(g){refTab(g.dataset.rgo);if(g.dataset.rsel){var sel=g.dataset.rgo==='admin'?$('#adSel'):$('#inSel');sel.value=g.dataset.rsel;g.dataset.rgo==='admin'?renderAdmin():renderInscr()}return}
+    var ed=e.target.closest('[data-refedit]');if(ed){refEdit(ed.dataset.refedit,false);return}
+    var du=e.target.closest('[data-refdup]');if(du){refEdit(du.dataset.refdup,true);return}
+    var dl=e.target.closest('[data-dl]');
+    if(dl){var inAdm=dl.closest('#rp-admin');refDownload(dl.dataset.dl,(inAdm?$('#adSel'):$('#inSel')).value)}
+  });
+  app.addEventListener('keydown',function(e){
+    var t=e.target.closest&&e.target.closest('[data-rtab]');if(!t||(e.key!=='ArrowRight'&&e.key!=='ArrowLeft'))return;
+    var tabs=$$('[data-rtab]'),i=tabs.indexOf(t),n=tabs[(i+(e.key==='ArrowRight'?1:tabs.length-1))%tabs.length];e.preventDefault();refTab(n.dataset.rtab,true);
+  });
+  app.addEventListener('change',function(e){
+    var c=e.target;
+    if(c.id==='inSel'){renderInscr();return}
+    if(c.id==='adSel'){renderAdmin();return}
+    if(c.dataset&&c.dataset.chk!==undefined){refChecks($('#adSel').value)[c.dataset.chk]=c.checked;saveState();renderAdmin();renderRefStats();return}
+    if(c.dataset&&c.dataset.pres!==undefined){refPresent($('#inSel').value)[c.dataset.pres]=c.checked;saveState();renderInscr();renderRefStats()}
+  });
+  $('#rfCancel').addEventListener('click',function(){window.refEditEnd();refMsg('',true)});
+  window.refEditId=null;
+}
 function start(){
   loadState();
-  buildMap();buildChips();buildHero();initHero2();initCounters();initNavGroups();initReferent();initReport();
+  buildMap();buildChips();buildHero();initHero2();initCounters();initNavGroups();initReferent();initRefDash();initReport();
   renderAll();
   var ab=$('#authBtn');if(ab)ab.addEventListener('click',function(){openAuthModal()});
   var rl=$('#refLoginAdmin');if(rl)rl.addEventListener('click',function(){openAuthModal('admin')});

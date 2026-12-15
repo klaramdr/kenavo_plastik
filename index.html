@@ -57,8 +57,8 @@
     <div class="ng"><button type="button" class="ngb" aria-expanded="false">Communauté</button><div class="ngm">
       <a href="#coupe" data-route="coupe">Coupe de la Rade</a>
       <a href="#groupes" data-route="groupes">Entreprises et écoles</a>
-      <a href="#referent" data-route="referent">Espace référent</a>
     </div></div>
+    <a href="#referent" data-route="referent" class="navref">Espace référent</a>
     <div class="ng"><button type="button" class="ngb" aria-expanded="false">Comprendre</button><div class="ngm">
       <a href="#terrain" data-route="terrain">Terrain</a>
       <a href="#recyclage" data-route="recyclage">Recyclage</a>
@@ -526,37 +526,70 @@
 <section class="block" id="referent">
   <div class="wrap">
     <span class="eyebrow">Espace référent · démonstration</span>
-    <h1>Organisez une session près de chez vous</h1>
-    <p class="lead">Vous représentez une association, une école ou un club ? Créez un point de rendez-vous : il apparaît tout de suite sur la carte, et les habitants peuvent s’y inscrire.</p>
+    <h1>Espace référent</h1>
+    <p class="lead">Créez vos événements, suivez les inscriptions, préparez les papiers et clôturez chaque session avec son bilan. Tout au même endroit.</p>
     <div class="ref-gate" id="refGate" hidden>
-      <p><b>Accès réservé aux comptes Admin.</b> Connectez-vous avec un compte Admin pour créer ou supprimer des campagnes de ramassage.</p>
+      <p><b>Accès réservé aux comptes Admin.</b> Connectez-vous avec un compte Admin pour créer des événements et gérer l’administratif.</p>
       <button type="button" class="btn primary" id="refLoginAdmin">Se connecter en Admin</button>
     </div>
-    <div class="ref-grid" id="refGrid">
-      <form id="refForm" class="refform" novalidate>
-        <label>Nom du lieu<input id="rfNom" type="text" maxlength="60" placeholder="Ex. Plage de Sainte-Anne" autocomplete="off" required></label>
-        <label>Quartier de la rade<select id="rfQ" required></select></label>
-        <div class="two">
-          <label>Date<input id="rfDate" type="date" required></label>
-          <label>Heure<input id="rfHeure" type="time" value="10:00" required></label>
-        </div>
-        <div class="two">
-          <label>Type de session<select id="rfType"><option value="ramassage">Ramassage</option><option value="aube">Lever du soleil</option><option value="runmix">Run &amp; mix</option></select></label>
-          <label>Places<input id="rfPlaces" type="number" min="5" max="200" value="30" required></label>
-        </div>
-        <p class="rfmsg" id="rfMsg" role="status" aria-live="polite"></p>
-        <button type="submit" class="btn primary">Publier sur la carte</button>
-      </form>
-      <div class="refside">
-        <h3>Mes sessions</h3>
-        <ul class="reflist" id="refList"></ul>
-        <p class="ssub">Les sessions créées ici ne sont gardées que dans ce navigateur : c’est une démonstration. Dans la version réelle, un référent suivrait aussi les inscriptions et les kilos ramassés.</p>
+    <div class="ref-app" id="refApp" hidden>
+      <div class="ref-tabs" role="tablist" aria-label="Espace référent">
+        <button type="button" role="tab" id="rt-vue" aria-controls="rp-vue" aria-selected="true" data-rtab="vue">Vue d’ensemble</button>
+        <button type="button" role="tab" id="rt-events" aria-controls="rp-events" aria-selected="false" tabindex="-1" data-rtab="events">Événements</button>
+        <button type="button" role="tab" id="rt-inscr" aria-controls="rp-inscr" aria-selected="false" tabindex="-1" data-rtab="inscr">Inscriptions et bilan</button>
+        <button type="button" role="tab" id="rt-reports" aria-controls="rp-reports" aria-selected="false" tabindex="-1" data-rtab="reports">Signalements</button>
+        <button type="button" role="tab" id="rt-admin" aria-controls="rp-admin" aria-selected="false" tabindex="-1" data-rtab="admin">Administratif</button>
       </div>
-    </div>
-    <div class="admin-panel" id="adminPanel" hidden>
-      <h3>Administration des signalements</h3>
-      <p class="ssub" id="adminStats"></p>
-      <ul class="reflist" id="adminRepList"></ul>
+
+      <div class="ref-panel" role="tabpanel" id="rp-vue" aria-labelledby="rt-vue">
+        <div class="ref-stats" id="refStats"></div>
+        <h3>À faire</h3>
+        <ul class="reflist" id="refTodo"></ul>
+      </div>
+
+      <div class="ref-panel" role="tabpanel" id="rp-events" aria-labelledby="rt-events" hidden>
+        <div class="ref-grid" id="refGrid">
+          <form id="refForm" class="refform" novalidate>
+            <h3 id="rfTitle">Nouvel événement</h3>
+            <label>Nom du lieu<input id="rfNom" type="text" maxlength="60" placeholder="Ex. Plage de Sainte-Anne" autocomplete="off" required></label>
+            <label>Quartier de la rade<select id="rfQ" required></select></label>
+            <div class="two">
+              <label>Date<input id="rfDate" type="date" required></label>
+              <label>Heure<input id="rfHeure" type="time" value="10:00" required></label>
+            </div>
+            <div class="two">
+              <label>Type de session<select id="rfType"><option value="ramassage">Ramassage</option><option value="aube">Lever du soleil</option><option value="runmix">Run &amp; mix</option></select></label>
+              <label>Places<input id="rfPlaces" type="number" min="5" max="200" value="30" required></label>
+            </div>
+            <label>Point de rendez-vous et consignes<textarea id="rfDesc" rows="3" maxlength="300" placeholder="Ex. Rendez-vous au parking de la plage. Gants et sacs fournis."></textarea></label>
+            <p class="rfmsg" id="rfMsg" role="status" aria-live="polite"></p>
+            <div class="refbtns wide"><button type="submit" class="btn primary" id="rfSubmit">Publier sur la carte</button><button type="button" class="btn" id="rfCancel" hidden>Annuler la modification</button></div>
+          </form>
+          <div class="refside">
+            <h3>Mes événements</h3>
+            <ul class="reflist" id="refList"></ul>
+            <p class="ssub">Les événements créés ici ne sont gardés que dans ce navigateur : c’est une démonstration.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="ref-panel" role="tabpanel" id="rp-inscr" aria-labelledby="rt-inscr" hidden>
+        <label class="ref-pick">Événement<select id="inSel"></select></label>
+        <div id="inBody"></div>
+      </div>
+
+      <div class="ref-panel" role="tabpanel" id="rp-reports" aria-labelledby="rt-reports" hidden>
+        <div class="admin-panel" id="adminPanel">
+          <h3>Signalements de spots sales</h3>
+          <p class="ssub" id="adminStats"></p>
+          <ul class="reflist" id="adminRepList"></ul>
+        </div>
+      </div>
+
+      <div class="ref-panel" role="tabpanel" id="rp-admin" aria-labelledby="rt-admin" hidden>
+        <label class="ref-pick">Événement<select id="adSel"></select></label>
+        <div id="adBody"></div>
+      </div>
     </div>
   </div>
 </section>

@@ -791,3 +791,31 @@ footer .mono{font-family:var(--body);font-size:.9375rem}
 .bascule+.figures{padding-top:clamp(28px,4vw,48px)}
 .figures .rebond{margin-top:34px;padding-top:26px;border-top:1px solid rgba(255,255,255,.3);display:flex;flex-wrap:wrap;gap:16px 28px;align-items:center}
 .rebond-t{margin:0;font-family:var(--display);font-weight:700;font-size:1.3rem;max-width:34ch;line-height:1.2}
+
+/* ---------- espace référent : onglets, tableau de bord ---------- */
+.nav-links .navref{font-weight:700}
+.ref-app{margin-top:32px}
+.ref-tabs{display:flex;gap:4px;flex-wrap:wrap;border-bottom:2px solid var(--encre);margin-bottom:28px}
+.ref-tabs button{font:inherit;font-family:var(--display);font-weight:700;font-size:1rem;padding:12px 18px;min-height:46px;background:none;border:0;border-bottom:4px solid transparent;margin-bottom:-2px;color:var(--encre);cursor:pointer}
+.ref-tabs button:hover{background:var(--ecume)}
+.ref-tabs button[aria-selected="true"]{border-bottom-color:var(--corail,#D8372B);background:var(--ecume)}
+.ref-tabs button:focus-visible{outline:3px solid var(--mer);outline-offset:-3px}
+.ref-panel[hidden]{display:none}
+.ref-panel h3{font-size:1.4rem;margin:0 0 10px}
+.ref-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:0;border-top:1px solid var(--encre);border-bottom:1px solid var(--encre);margin-bottom:32px}
+.ref-stats .rs{padding:18px 16px;border-left:1px solid var(--ligne);display:grid;gap:4px}
+.ref-stats .rs:first-child{border-left:0;padding-left:0}
+.ref-stats .rs b{font-family:var(--display);font-weight:800;font-size:clamp(1.6rem,3.4vw,2.4rem);line-height:1}
+.ref-stats .rs span{color:var(--granit)}
+@media(max-width:700px){.ref-stats{grid-template-columns:1fr 1fr}.ref-stats .rs:nth-child(3){border-left:0;padding-left:0}}
+.ref-pick{display:grid;gap:6px;max-width:460px;margin-bottom:24px;font-family:var(--display);font-weight:700}
+.ref-pick select{font:inherit;font-family:var(--body);font-weight:400;padding:10px 12px;min-height:46px;border:1.5px solid var(--encre);border-radius:3px;background:#fff;color:var(--encre)}
+.ref-two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:start}
+@media(max-width:900px){.ref-two{grid-template-columns:1fr}}
+.checklist li{justify-content:flex-start}
+.checklist label{display:flex;gap:12px;align-items:center;cursor:pointer;min-height:36px}
+.checklist input{width:22px;height:22px;flex:none;accent-color:var(--mer)}
+.refbtns.wide{flex-wrap:wrap;margin-top:6px}
+.refform h3{margin:0}
+.reflist li{flex-wrap:wrap}
+.refbtns{flex-wrap:wrap;justify-content:flex-end}
