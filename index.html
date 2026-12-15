@@ -72,17 +72,21 @@
 <main id="top">
 <div class="page" data-page="accueil">
 
-<section class="hero" id="accueil-hero">
-  <div class="wrap hero-grid">
+        <section class="track hero2" id="track" aria-label="Présentation : la rade se nettoie au fil du défilement">
+            <div class="stage" id="stage">
+                <div class="ph ph-clean"></div>
+                <div class="ph ph-dirty" id="phDirty"></div>
+                <svg class="scum" id="scum" aria-hidden="true" focusable="false"><filter id="scumf" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".010 .045" numOctaves="3" seed="7"/><feColorMatrix values="0 0 0 0 .40  0 0 0 0 .33  0 0 0 0 .18  0 0 0 1.9 -.78"/></filter><rect width="100%" height="100%" filter="url(#scumf)"/></svg>
+                <div class="haze" id="haze"></div>
+                <div class="debris" id="debris" aria-hidden="true"></div>
+                <div class="shade"></div>
     <div class="hero-copy">
       <h1>Personne ne ramasse le plastique…<br>mais Homard si&nbsp;!</h1>
       <p class="hero-lead">Kenavo Plastik réunit les habitants de la rade de Brest pour ramasser les déchets ensemble, dans la bonne humeur. Chaque ramassage rapporte du Caviar, notre monnaie, à dépenser chez les commerçants bretons.</p>
       <div class="hero-actions"><button type="button" class="btn primary" data-route="sessions">Voir les sessions</button><button type="button" class="btn" data-go="presentation">Comment ça marche</button></div>
+                    <div class="hero-status"><span class="chip-count"><b id="debCount">22</b><span id="debLabel">déchets dans la rade</span></span><span class="cue" id="cue"><span class="wait-msg">Faites défiler pour nettoyer</span><span class="done-msg">La rade est propre. À vous de jouer.</span></span></div>
     </div>
-    <figure class="chart" id="heroChartBox">
-      <svg id="heroChart" viewBox="0 0 1000 682" role="group" aria-label="Carte schématique de la rade de Brest. Les bouées rouges sont les prochaines sessions."></svg>
-      <figcaption>Carte schématique de la rade. Chaque bouée est une session à venir : touchez-en une pour la découvrir.</figcaption>
-    </figure>
+                <p class="phcredit">Un phoque gris en rade de Brest. Les déchets de la scène sont illustrés.</p>
   </div>
 </section>
 
@@ -97,6 +101,17 @@
     </div>
   </div>
 </section>
+
+        <section class="block mapintro" id="carte-accueil">
+            <div class="wrap">
+                <h2>Les prochaines sessions, sur la carte de la rade</h2>
+                <p class="lead">Chaque bouée rouge est une session à venir. Touchez-en une pour la découvrir et vous inscrire.</p>
+                <figure class="chart" id="heroChartBox">
+                    <svg id="heroChart" viewBox="0 0 1000 682" role="group" aria-label="Carte schématique de la rade de Brest. Les bouées rouges sont les prochaines sessions."></svg>
+                    <figcaption>Carte schématique de la rade, avec ses fonds en bandes de profondeur.</figcaption>
+                </figure>
+            </div>
+        </section>
 
 <section class="figures dark" id="chiffres" aria-labelledby="chTitle">
   <svg class="shore" viewBox="0 0 1440 56" preserveAspectRatio="none" aria-hidden="true"><path d="M0,0 H1440 V22 C1200,62 960,-6 720,26 C480,58 240,-4 0,30 Z" fill="#B89F73"/></svg>
