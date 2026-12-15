@@ -19,3 +19,4 @@ Ouvrir `index.html` dans un navigateur, ou `python3 -m http.server` puis http://
 
 ## Mise en ligne gratuite (GitHub Pages)
 Settings > Pages > Source : branche `main`, dossier `/ (root)`.
+.
