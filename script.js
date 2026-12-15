@@ -1,4 +1,3 @@
-
 (function(){
 'use strict';
 var $=function(s,r){return (r||document).querySelector(s)};
@@ -126,7 +125,7 @@ function onScroll(){
   requestAnimationFrame(function(){
     ticking=false;
     var tr=$('#track');
-    if(tr&&tr.offsetParent){var r=tr.getBoundingClientRect();var max=tr.offsetHeight-window.innerHeight;render(clamp(-r.top/max,0,1))}
+    if(tr&&tr.offsetParent){var r=tr.getBoundingClientRect();var max=tr.offsetHeight-window.innerHeight;renderStage(clamp(-r.top/max,0,1))}
     $('#nav').classList.toggle('solid',state.route!=='accueil'||window.scrollY>40);
   });
 }
@@ -429,6 +428,7 @@ function buildHero(){
     '<g class="rose" transform="translate(905 612)"><circle r="34" fill="#fff" fill-opacity=".85" stroke="#0D2B45" stroke-width="1.2"/><path d="M0,-30 L7,0 L0,30 L-7,0Z M-30,0 L0,-7 L30,0 L0,7Z" fill="none" stroke="#0D2B45" stroke-width="1.2"/><path d="M0,-30 L7,0 L-7,0Z" fill="#D8372B"/><text y="-38" text-anchor="middle" class="hl" font-size="16">N</text></g>'+
     '<rect x="7" y="7" width="'+(W-14)+'" height="'+(H-14)+'" fill="none" stroke="#0D2B45" stroke-width="14"/><rect x="7" y="7" width="'+(W-14)+'" height="'+(H-14)+'" fill="none" stroke="#fff" stroke-width="12" stroke-dasharray="26 26"/><rect x="14" y="14" width="'+(W-28)+'" height="'+(H-28)+'" fill="none" stroke="#0D2B45" stroke-width="1.5"/>';
   heroPins();
+  var cb=$('#heroChartBox');if(cb){if('IntersectionObserver' in window){var io=new IntersectionObserver(function(es){if(es[0].isIntersecting){cb.classList.add('in');io.disconnect()}},{threshold:.25});io.observe(cb)}else cb.classList.add('in')}
   svg.addEventListener('keydown',function(e){if((e.key==='Enter'||e.key===' ')&&e.target.classList&&e.target.classList.contains('buoy')){e.preventDefault();e.target.dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
 }
 
@@ -520,6 +520,68 @@ function initReport(){
     toast('Signalement enregistré');
     $('#repText').value='';$('#repPhoto').value='';$('#repKind').value='';focusRep(r.id);
   });
+}
+
+
+/* ---------- v10 : scène photo, la rade se nettoie au défilement ---------- */
+var DEB=[];
+function debWrap(inner){
+  return '<svg viewBox="0 0 100 56"><ellipse cx="50" cy="38" rx="47" ry="7.5" fill="none" stroke="rgba(255,255,255,.28)" stroke-width=".8"/><ellipse cx="50" cy="38" rx="36" ry="5" fill="none" stroke="rgba(255,255,255,.2)" stroke-width=".7"/>'+
+   '<g transform="translate(0 76) scale(1 -1)" opacity=".28" filter="url(#fB)"><g clip-path="url(#cw)">'+inner+'</g></g>'+
+   '<g clip-path="url(#cw)">'+inner+'</g>'+
+   '<path d="M6 38 Q20 36.6 34 38 T62 38 T94 38" fill="none" stroke="rgba(255,255,255,.6)" stroke-width="1.1" stroke-linecap="round"/></svg>';
+}
+function debArt(k){
+  var s='';
+  if(k==='bottle')s='<g transform="rotate(-6 50 34)"><rect x="12" y="22" width="60" height="24" rx="11" fill="url(#gP)" stroke="rgba(255,255,255,.85)" stroke-width=".9"/><path d="M72 28 L83 31 L83 38 L72 41Z" fill="url(#gP)" stroke="rgba(255,255,255,.7)" stroke-width=".8"/><rect x="83" y="29.5" width="7" height="10" rx="2" fill="#F0F4F5" stroke="#B9C6CB" stroke-width=".6"/><path d="M85 30 V39 M87 30 V39" stroke="#C5D0D4" stroke-width=".5"/><rect x="26" y="24" width="26" height="20" fill="#E9EFF1" opacity=".85"/><path d="M26 31 H52 M26 37 H44" stroke="#2F78B8" stroke-width="2.4" opacity=".75"/><path d="M16 27 Q42 22 68 26" stroke="#fff" stroke-width="2.6" fill="none" opacity=".9" stroke-linecap="round"/><path d="M18 42 Q40 45 66 42" stroke="rgba(30,90,120,.35)" stroke-width="1.6" fill="none"/></g>';
+  else if(k==='bag')s='<g filter="url(#fR)"><path d="M8 40 C4 24 26 14 40 20 C52 10 80 16 86 32 C96 36 90 48 70 48 C50 54 16 52 8 40Z" fill="url(#gB)" stroke="rgba(255,255,255,.85)" stroke-width=".9"/><path d="M22 30 Q36 24 46 32 M52 22 Q68 24 76 34 M28 42 Q50 36 70 44" stroke="rgba(120,140,150,.55)" stroke-width="1.2" fill="none"/><path d="M18 26 Q32 18 46 22" stroke="#fff" stroke-width="2.4" fill="none" opacity=".95" stroke-linecap="round"/><path d="M62 24 Q74 24 82 32" stroke="#fff" stroke-width="1.6" fill="none" opacity=".7"/></g>';
+  else if(k==='bag2')s='<g filter="url(#fR)"><path d="M12 42 C8 26 28 18 42 24 C56 14 78 20 84 34 C90 44 70 50 50 50 C30 52 16 50 12 42Z" fill="#23282B"/><path d="M24 32 Q40 26 52 34 M56 26 Q70 28 76 36" stroke="#4A5459" stroke-width="1.2" fill="none"/><path d="M20 30 Q34 22 48 26" stroke="#8C979C" stroke-width="2" fill="none" opacity=".8" stroke-linecap="round"/></g>';
+  else if(k==='can')s='<g transform="rotate(8 50 34)"><rect x="24" y="24" width="48" height="22" rx="3" fill="url(#gA)"/><rect x="24" y="31" width="48" height="7" fill="#2D6CB5"/><path d="M28 34.5 H66" stroke="#DCE8F4" stroke-width="1.4" opacity=".85"/><ellipse cx="72" cy="35" rx="3" ry="11" fill="#98A1A6"/><ellipse cx="72" cy="35" rx="1.6" ry="7" fill="#C9D0D3"/><ellipse cx="24" cy="35" rx="3" ry="11" fill="#B9C1C5"/><path d="M28 26 H68" stroke="#fff" stroke-width="1.8" opacity=".85"/></g>';
+  else if(k==='foam')s='<g filter="url(#fR)"><path d="M10 40 L18 24 L48 20 L76 24 L90 40 L82 46 L16 46Z" fill="url(#gF)" stroke="rgba(170,160,130,.8)" stroke-width="1"/><path d="M22 28 H70" stroke="#fff" stroke-width="2" opacity=".9"/><path d="M30 38 L38 34 L46 39 L58 35" stroke="rgba(150,140,110,.55)" stroke-width="1.2" fill="none"/></g>';
+  else if(k==='net')s='<g><path d="M6 40 C20 22 38 52 52 30 S86 20 94 42" fill="none" stroke="#2E6B4A" stroke-width="3.2" stroke-linecap="round"/><path d="M12 44 C30 26 46 50 66 28 S84 36 90 34" fill="none" stroke="#3E8F5C" stroke-width="2.4" stroke-linecap="round"/><path d="M18 34 C34 44 50 22 78 40" fill="none" stroke="#1F4D37" stroke-width="1.8"/><path d="M20 30 L30 42 M40 28 L48 40 M62 30 L72 42" stroke="#2E6B4A" stroke-width="1.2"/><circle cx="30" cy="31" r="4.6" fill="#E0702B"/><circle cx="70" cy="27" r="4.6" fill="#E0702B"/><path d="M28 29 Q30 28 32 29" stroke="#fff" stroke-width="1.2" fill="none" opacity=".8"/></g>';
+  else if(k==='jerry')s='<g transform="rotate(-10 50 34)"><rect x="26" y="16" width="46" height="32" rx="5" fill="#2F78B8"/><rect x="32" y="9" width="20" height="10" rx="3" fill="none" stroke="#2F78B8" stroke-width="3.4"/><rect x="58" y="11" width="8" height="8" rx="1.5" fill="#E8EEF0"/><path d="M30 22 H68" stroke="#A8CDEC" stroke-width="2.2" opacity=".85" stroke-linecap="round"/><path d="M30 44 H68" stroke="#1C527F" stroke-width="2" opacity=".6"/></g>';
+  else s='<circle cx="30" cy="38" r="7.5" fill="#E8B22F"/><circle cx="48" cy="40" r="7" fill="#D8372B"/><circle cx="66" cy="37" r="7.5" fill="#2F78B8"/><circle cx="46" cy="29" r="6" fill="#F4F6F6" stroke="#B8C0C3" stroke-width=".8"/><path d="M26 33 Q30 30 35 33 M61 32 Q66 29 71 32" stroke="#fff" stroke-width="1.6" opacity=".85" fill="none"/>';
+  return debWrap(s);
+}
+function buildStage(){
+  var box=$('#debris');if(!box)return;
+  var kinds=['bottle','bag','bag2','can','foam','net','jerry','caps','bottle'],seed=11;
+  function rnd(){seed=(seed*16807)%2147483647;return seed/2147483647}
+  var N=22,h='<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>'+
+   '<linearGradient id="gP" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#EAF6FB" stop-opacity=".92"/><stop offset=".5" stop-color="#9FC4D6" stop-opacity=".62"/><stop offset="1" stop-color="#E4F2F7" stop-opacity=".88"/></linearGradient>'+
+   '<radialGradient id="gB" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".95"/><stop offset="1" stop-color="#C5D6DE" stop-opacity=".7"/></radialGradient>'+
+   '<linearGradient id="gA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F2F4F5"/><stop offset=".5" stop-color="#B4BDC2"/><stop offset="1" stop-color="#E3E7E9"/></linearGradient>'+
+   '<linearGradient id="gF" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#DCDCD2"/></linearGradient><clipPath id="cw"><rect x="0" y="0" width="100" height="38"/></clipPath><filter id="fB"><feGaussianBlur stdDeviation="1.1"/></filter><filter id="fR" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".07" numOctaves="2" seed="3" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="3.2"/></filter></defs></svg>';
+  DEB=[];
+  for(var i=0;i<N;i++){
+    var x,y;do{y=.06+rnd()*.88;x=.05+rnd()*.9}while(Math.abs(x-.59)<.17&&Math.abs(y-.29)<.22);var sc=.6+y*.7,k=kinds[Math.floor(rnd()*kinds.length)];
+    DEB.push({x:x,y:y,sc:sc,k:k,t:.06+(i/(N-1))*.82,rot:(rnd()-.5)*40,d:rnd()*3});
+  }
+  DEB.sort(function(a,b){return a.y-b.y});
+  DEB.forEach(function(o,i){
+    h+='<div class="deb" data-i="'+i+'" style="left:'+(o.x*100).toFixed(1)+'%;top:'+(o.y*100).toFixed(1)+'%;--s:'+o.sc.toFixed(2)+';--r:'+o.rot.toFixed(0)+'deg;--d:'+o.d.toFixed(1)+'s"><div class="di">'+debArt(o.k)+'</div></div>';
+  });
+  box.innerHTML=h;
+  DEB.forEach(function(o,i){o.el=box.children[i+1]});
+}
+function renderStage(p){
+  var st=$('#stage');if(!st)return;
+  var left=0;
+  var e=p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;
+  $('#phDirty').style.opacity=(1-e).toFixed(3);
+  $('#scum').style.opacity=(Math.max(0,1-e*1.25)*.8).toFixed(3);
+  $('#haze').style.opacity=(1-e).toFixed(3);
+  DEB.forEach(function(o){
+    var q=Math.min(1,Math.max(0,(p-o.t)/.1));
+    if(q<1)left++;
+    var el=o.el;
+    el.style.opacity=(1-q).toFixed(3);
+    el.style.setProperty('--q',q.toFixed(3));
+    el.style.visibility=q>=1?'hidden':'visible';
+  });
+  $('#debCount').textContent=left;
+  $('#debLabel').textContent=left===1?'déchet dans la rade':left===0?'déchet dans la rade':'déchets dans la rade';
+  st.classList.toggle('done',left===0);
 }
 
 /* ---------- modal ---------- */
@@ -693,7 +755,7 @@ $('#alertGo').addEventListener('click',function(){state.filter='tous';state.sel=
 function renderAll(){renderMap();renderJourney();renderRewards();renderImpact();renderNext()}
 function start(saved){
   if(saved&&typeof saved.points==='number'){for(var k in saved){if(k!=='route')state[k]=saved[k]}}
-  buildMap();buildChips();renderSpots();renderAll();buildHero();renderAgenda();initCounters();initNavGroups();initReferent();initReport();
+  buildMap();buildChips();renderSpots();renderAll();buildHero();renderAgenda();initCounters();initNavGroups();initReferent();initReport();buildStage();renderStage(0);setTimeout(onScroll,60);
   $$('.nextband').forEach(function(nb){
     var nx=NEXT[nb.dataset.next];if(!nx)return;
     $('.wrap',nb).innerHTML='<button type="button" class="next" data-route="'+nx.to+'"><span><small>'+nx.k+'</small><b>'+nx.t+'</b><span class="d">'+nx.d+'</span></span><i aria-hidden="true">→</i></button>';
